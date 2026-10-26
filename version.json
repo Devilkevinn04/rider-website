@@ -1,0 +1,12 @@
+{
+  "rider-client": {
+    "version_name": "1.0.10-pilote",
+    "version_code": 13,
+    "url": "https://www.rider.ci/apk/rider-client-pilote-1.0.10-13-1a3f07f.apk"
+  },
+  "rider-bike": {
+    "version_name": "1.0.11-pilote",
+    "version_code": 13,
+    "url": "https://www.rider.ci/apk/rider-bike-pilote-1.0.11-13-1a3f07f.apk"
+  }
+}

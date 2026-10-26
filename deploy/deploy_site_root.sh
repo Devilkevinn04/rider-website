@@ -61,5 +61,9 @@ for f in rider-client-pilote-1.0.10-13-1a3f07f.apk rider-bike-pilote-1.0.11-13-1
   echo "  apk/$f -> $r (attendu 206 ou 200, application/vnd.android.package-archive)"
   [[ $r == 20[06]* ]] || { trap - ERR; restore; stop "apk/$f non servi ($r) : site precedent restaure."; }
 done
+# version.json : lu par les APK pilote pour annoncer une nouvelle version (aussi servi sous telechargements.rider.ci).
+vj=$(curl -s https://www.rider.ci/version.json | python3 -c 'import json,sys; d=json.load(sys.stdin); print(d["rider-client"]["version_code"], d["rider-bike"]["version_code"])' 2>/dev/null) || vj=""
+echo "  version.json -> ${vj:-illisible} (codes client / bike)"
+[[ -n $vj ]] || { trap - ERR; restore; stop "version.json non servi ou illisible : site precedent restaure."; }
 trap - ERR
 echo "SITE www.rider.ci MIS A JOUR ($TS). Retour arriere : sudo tar xzf $BK -C $DST"
