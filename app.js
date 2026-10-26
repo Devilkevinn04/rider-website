@@ -234,6 +234,8 @@
         if (values.length) params.set(name, values.join(", "));
       });
       if (!params.has("website")) params.set("website", "");
+      // Service de reception absent ou injoignable : message clair, jamais d'erreur brute.
+      const unavailable = `Envoi temporairement indisponible. Contactez ${config.supportEmail || "support@rider.ci"} ou le 05 86 39 57 57.`;
       if (submit) { submit.disabled = true; submit.textContent = "Envoi…"; }
       say("Envoi de votre demande…", "pending");
       try {
@@ -245,11 +247,13 @@
           form.reset();
         } else if (response.status === 429) {
           say("Trop de demandes envoyées depuis votre connexion. Réessayez dans quelques minutes.", "error");
+        } else if (response.status === 404 || response.status === 405 || response.status >= 500) {
+          say(unavailable, "error");
         } else {
           say(body.message || "Votre demande n’a pas pu être enregistrée. Vérifiez les champs puis réessayez.", "error");
         }
       } catch (_) {
-        say(`Connexion impossible au service RIDER. Vérifiez votre connexion Internet puis réessayez, ou écrivez à ${config.contactEmail || "contact@rider.ci"}.`, "error");
+        say(unavailable, "error");
       } finally {
         if (submit) { submit.disabled = false; submit.textContent = label; }
       }
@@ -259,7 +263,7 @@
   /* Téléchargement des applications (26/10/2026) : carte « Flashez pour télécharger l’app » sur ordinateur, bouton
      « Télécharger l’app » sur téléphone. La fermeture est mémorisée sur cet appareil quand le navigateur le permet. */
   const popKey = "rider_download_pop_closed";
-  const downloadsUrl = config.downloadsUrl || "https://telechargements.rider.ci/";
+  const downloadsUrl = config.downloadsUrl || "https://www.rider.ci/applications.html";
   let popClosed = false;
   try { popClosed = window.localStorage.getItem(popKey) === "1"; } catch (_) { popClosed = false; }
   if (page !== "apps") {
@@ -279,7 +283,7 @@
       <span class="download-pop-tab" aria-hidden="true">RIDER</span>
       <button class="download-pop-close" type="button" aria-label="Fermer la fenêtre de téléchargement"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg></button>
       <p class="download-pop-title" id="download-pop-text">Flashez pour télécharger l’app</p>
-      <a class="download-pop-qr" href="${downloadsUrl}" aria-label="Ouvrir l’espace de téléchargement RIDER"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 132 132" role="img" aria-label="QR code vers l’espace de téléchargement RIDER" class="download-qr-svg"><g transform="scale(4)"><path fill="#fff" d="M0 0h33v33h-33z"/><path stroke="#10221b" d="M2 2.5h7m2 0h2m2 0h1m2 0h1m2 0h1m2 0h7m-29 1h1m5 0h1m2 0h2m2 0h3m6 0h1m5 0h1m-29 1h1m1 0h3m1 0h1m5 0h2m2 0h2m2 0h1m1 0h1m1 0h3m1 0h1m-29 1h1m1 0h3m1 0h1m2 0h2m1 0h4m3 0h2m1 0h1m1 0h3m1 0h1m-29 1h1m1 0h3m1 0h1m4 0h1m1 0h2m1 0h3m3 0h1m1 0h3m1 0h1m-29 1h1m5 0h1m1 0h4m1 0h2m2 0h4m1 0h1m5 0h1m-29 1h7m1 0h1m1 0h1m1 0h1m1 0h1m1 0h1m1 0h1m1 0h1m1 0h7m-20 1h2m3 0h1m2 0h1m1 0h2m-21 1h1m2 0h1m1 0h2m1 0h1m1 0h1m4 0h2m2 0h1m1 0h1m1 0h1m-24 1h2m1 0h1m4 0h2m4 0h2m1 0h2m1 0h3m2 0h1m2 0h1m-29 1h1m3 0h1m1 0h7m4 0h3m3 0h5m-28 1h1m2 0h3m1 0h2m5 0h2m3 0h1m2 0h2m2 0h2m-26 1h2m1 0h8m3 0h2m2 0h3m2 0h1m1 0h2m-24 1h1m1 0h1m1 0h1m2 0h1m2 0h2m2 0h3m-17 1h3m3 0h1m5 0h2m1 0h1m2 0h6m-27 1h3m2 0h1m1 0h6m1 0h6m2 0h2m1 0h1m-27 1h2m3 0h1m1 0h2m1 0h1m1 0h3m1 0h1m2 0h2m5 0h1m-26 1h2m1 0h1m1 0h1m1 0h2m10 0h3m1 0h1m2 0h1m-29 1h1m2 0h2m1 0h2m2 0h1m2 0h1m8 0h3m2 0h2m-25 1h1m2 0h1m1 0h2m2 0h1m1 0h3m2 0h1m1 0h1m4 0h2m-29 1h1m2 0h5m1 0h2m1 0h1m1 0h3m3 0h5m1 0h1m-19 1h1m4 0h1m2 0h2m1 0h2m3 0h1m1 0h3m-29 1h7m2 0h1m1 0h4m1 0h1m3 0h1m1 0h1m1 0h1m2 0h1m-28 1h1m5 0h1m1 0h1m2 0h1m1 0h1m4 0h1m1 0h1m3 0h3m-27 1h1m1 0h3m1 0h1m3 0h2m2 0h1m1 0h2m2 0h5m3 0h1m-29 1h1m1 0h3m1 0h1m1 0h1m2 0h4m2 0h4m1 0h6m-28 1h1m1 0h3m1 0h1m2 0h1m1 0h1m1 0h2m1 0h1m1 0h2m1 0h1m2 0h3m1 0h1m-29 1h1m5 0h1m2 0h1m6 0h2m1 0h3m1 0h1m3 0h1m-28 1h7m1 0h3m4 0h1m1 0h2m1 0h1m1 0h3m2 0h1"/></g></svg></a>
+      <a class="download-pop-qr" href="${downloadsUrl}" aria-label="Ouvrir la page Applications RIDER"><svg role="img" aria-label="QR code vers la page Applications RIDER" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 132 132" class="download-qr-svg"><g transform="scale(4)"><path fill="#fff" d="M0 0h33v33h-33z"/><path stroke="#10221b" d="M2 2.5h7m1 0h2m2 0h1m1 0h1m2 0h1m4 0h7m-29 1h1m5 0h1m1 0h1m1 0h1m1 0h2m4 0h2m2 0h1m5 0h1m-29 1h1m1 0h3m1 0h1m1 0h1m1 0h1m2 0h3m2 0h2m2 0h1m1 0h3m1 0h1m-29 1h1m1 0h3m1 0h1m2 0h2m2 0h1m3 0h1m2 0h1m1 0h1m1 0h3m1 0h1m-29 1h1m1 0h3m1 0h1m1 0h3m2 0h2m1 0h2m1 0h1m2 0h1m1 0h3m1 0h1m-29 1h1m5 0h1m2 0h2m3 0h1m1 0h3m1 0h1m1 0h1m5 0h1m-29 1h7m1 0h1m1 0h1m1 0h1m1 0h1m1 0h1m1 0h1m1 0h1m1 0h7m-20 1h6m3 0h1m-19 1h1m2 0h8m1 0h2m2 0h2m3 0h1m2 0h1m1 0h3m-29 1h1m1 0h2m7 0h2m1 0h2m1 0h5m1 0h2m1 0h2m-28 1h1m1 0h1m2 0h6m1 0h1m1 0h2m1 0h1m3 0h1m1 0h1m2 0h1m-26 1h2m6 0h1m2 0h1m2 0h1m1 0h2m6 0h1m2 0h1m-27 1h7m1 0h5m1 0h1m3 0h1m1 0h2m4 0h1m-28 1h2m1 0h1m2 0h1m4 0h1m1 0h2m1 0h2m3 0h1m1 0h5m-25 1h1m1 0h1m4 0h2m1 0h2m2 0h4m1 0h1m2 0h1m1 0h1m-27 1h1m1 0h2m1 0h1m3 0h6m2 0h6m1 0h1m1 0h1m-28 1h1m3 0h2m1 0h4m3 0h2m3 0h1m4 0h1m-26 1h2m2 0h2m1 0h1m1 0h1m2 0h1m2 0h1m1 0h4m3 0h1m1 0h2m-28 1h2m3 0h4m3 0h5m1 0h3m1 0h1m2 0h1m2 0h1m-29 1h2m1 0h3m5 0h1m1 0h1m1 0h2m6 0h4m-27 1h2m1 0h1m2 0h1m1 0h1m2 0h1m1 0h1m2 0h2m2 0h8m-20 1h1m1 0h1m1 0h2m1 0h1m2 0h1m1 0h1m3 0h2m-26 1h7m1 0h1m1 0h2m1 0h1m1 0h6m1 0h1m1 0h2m-26 1h1m5 0h1m1 0h1m1 0h2m1 0h1m1 0h1m1 0h1m2 0h1m3 0h1m-25 1h1m1 0h3m1 0h1m1 0h2m2 0h2m2 0h1m2 0h7m2 0h1m-29 1h1m1 0h3m1 0h1m1 0h2m1 0h2m1 0h3m2 0h1m1 0h1m1 0h1m4 0h1m-29 1h1m1 0h3m1 0h1m3 0h4m1 0h1m3 0h1m1 0h1m1 0h2m1 0h3m-29 1h1m5 0h1m2 0h1m2 0h1m3 0h1m1 0h2m1 0h3m1 0h2m1 0h1m-29 1h7m1 0h6m5 0h2m3 0h2"/></g></svg></a>
       <p class="download-pop-note">Android · version pilote</p>`;
     document.body.appendChild(pop);
     const close = () => {
