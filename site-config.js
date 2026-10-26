@@ -28,8 +28,8 @@ window.RIDER_CONFIG = Object.freeze({
   }),
   /* Applications Android (version pilote) : espace de téléchargement RIDER. */
   downloadsUrl: "https://www.rider.ci/applications.html",
-  riderAppUrl: "https://www.rider.ci/apk/rider-client-pilote-1.0.9-12-b04b670.apk",
-  riderAppVersion: "1.0.9",
-  riderBikeAppUrl: "https://www.rider.ci/apk/rider-bike-pilote-1.0.10-12-37655e3.apk",
-  riderBikeAppVersion: "1.0.10"
+  riderAppUrl: "https://www.rider.ci/apk/rider-client-pilote-1.0.10-13-1a3f07f.apk",
+  riderAppVersion: "1.0.10",
+  riderBikeAppUrl: "https://www.rider.ci/apk/rider-bike-pilote-1.0.11-13-1a3f07f.apk",
+  riderBikeAppVersion: "1.0.11"
 });
