@@ -20,6 +20,13 @@ for f in index.html styles.css app.js site-config.js applications.html organisat
   [[ -s $SRC/$f ]] || stop "$f absent de $SRC : dossier du site incomplet."
 done
 if grep -rqE "api\.rider\.ci/api" "$SRC"/*.html "$SRC"/*.js; then stop "URL d'API de production trouvee : non prevu."; fi
+# APK servis par le site (26/10/2026) : presents et conformes a l'empreinte affichee sur applications.html.
+for apk in rider-client-pilote-1.0.9-12-b04b670.apk:d55fb49024f43d49a9104c42caf3aad357a1eb4f016442436870d58722fa8dae            rider-bike-pilote-1.0.10-12-37655e3.apk:84ea00af5b86e354a82cbd38d45bd6c314c05e82ef51fde7fb49646823771a74; do
+  f=${apk%%:*}; want=${apk##*:}
+  [[ -s $SRC/apk/$f ]] || stop "apk/$f absent du dossier du site."
+  [[ $(sha256sum "$SRC/apk/$f" | cut -c1-64) == "$want" ]] || stop "apk/$f : empreinte differente de celle affichee."
+  grep -q "$want" "$SRC/applications.html" || stop "empreinte de $f absente de applications.html."
+done
 
 mkdir -p "$BK_DIR"
 BK="$BK_DIR/rider-website-$TS.tgz"
@@ -34,7 +41,7 @@ restore() {
 }
 trap 'restore; stop "echec (ligne $LINENO) : site precedent restaure."' ERR
 
-rsync -a --delete --exclude 'deploy/' --exclude '.git/' --exclude '.git' --exclude 'README.md' --exclude '.gitattributes' \
+rsync -a --delete --exclude 'deploy/' --exclude '.git/' --exclude '.git' --exclude 'README.md' --exclude '.gitattributes' --exclude '.gitignore' \
   "$SRC/" "$DST/"
 chown -R root:root "$DST"
 find "$DST" -type d -exec chmod 755 {} +
@@ -48,6 +55,11 @@ got=$(curl -s https://www.rider.ci/index.html | md5sum | cut -c1-32)
 for p in applications.html organisateurs.html rider-tickets.html sitemap.xml robots.txt; do
   c=$(curl -s -o /dev/null -w '%{http_code}' "https://www.rider.ci/$p") || c=000
   echo "  $p -> $c"
+done
+for f in rider-client-pilote-1.0.9-12-b04b670.apk rider-bike-pilote-1.0.10-12-37655e3.apk; do
+  r=$(curl -s -o /dev/null -r 0-99 -w '%{http_code} %{content_type}' "https://www.rider.ci/apk/$f") || r=000
+  echo "  apk/$f -> $r (attendu 206 ou 200, application/vnd.android.package-archive)"
+  [[ $r == 20[06]* ]] || { trap - ERR; restore; stop "apk/$f non servi ($r) : site precedent restaure."; }
 done
 trap - ERR
 echo "SITE www.rider.ci MIS A JOUR ($TS). Retour arriere : sudo tar xzf $BK -C $DST"
