@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 96 72" role="img" aria-labelledby="title">
+  <title id="title">Illustration d’un commerce</title>
+  <rect x="10" y="8" width="76" height="56" rx="18" fill="#dff5e9"/>
+  <path d="M27 31h42v23H27z" fill="#fff" stroke="#087443" stroke-width="3" stroke-linejoin="round"/>
+  <path d="M23 31 29 19h38l6 12c0 5-4 8-9 5-4 3-8 3-12 0-4 3-8 3-12 0-5 3-9 0-9-5Z" fill="#9be568" stroke="#087443" stroke-width="3" stroke-linejoin="round"/>
+  <path d="M43 54V41h11v13m-22-8h6m24 0h2" fill="none" stroke="#087443" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+</svg>

@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 96 72" role="img" aria-labelledby="title">
+  <title id="title">Illustration d’un restaurant</title>
+  <rect x="10" y="8" width="76" height="56" rx="18" fill="#dff5e9"/>
+  <circle cx="48" cy="36" r="20" fill="#fff" stroke="#087443" stroke-width="3"/>
+  <circle cx="48" cy="36" r="13" fill="#eff9f3" stroke="#9ac8aa" stroke-width="2"/>
+  <path d="M21 22v11m-5-11v7c0 3 2 5 5 5s5-2 5-5v-7m-5 12v19m52-31v31m0-31c-5 5-7 11-7 17h7" fill="none" stroke="#087443" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+</svg>

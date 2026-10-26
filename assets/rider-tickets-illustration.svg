@@ -1,0 +1,19 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 420" role="img" aria-labelledby="title desc">
+  <title id="title">Billets d’événement RIDER</title>
+  <desc id="desc">Deux billets illustrés en vert et ivoire, prêts pour les événements à venir.</desc>
+  <defs>
+    <linearGradient id="ticket" x1="0" x2="1" y1="0" y2="1"><stop stop-color="#138b55"/><stop offset="1" stop-color="#075d3b"/></linearGradient>
+    <filter id="shadow" x="-.2" y="-.2" width="1.4" height="1.5"><feDropShadow dx="0" dy="15" stdDeviation="15" flood-color="#183a2c" flood-opacity=".16"/></filter>
+  </defs>
+  <g filter="url(#shadow)" transform="rotate(-10 290 210)">
+    <path d="M94 112h441v70a27 27 0 0 0 0 54v70H94v-70a27 27 0 0 0 0-54z" fill="#fff" stroke="#d5e4da" stroke-width="3"/>
+    <path d="M341 113h194v69a27 27 0 0 0 0 54v70H341z" fill="url(#ticket)"/>
+    <path d="M341 129v222" stroke="#b9d8c5" stroke-width="3" stroke-dasharray="8 9"/>
+    <path d="M137 155h154" stroke="#087443" stroke-width="12" stroke-linecap="round"/>
+    <path d="M137 190h118M137 222h146" stroke="#a8cdb7" stroke-width="8" stroke-linecap="round"/>
+    <text x="139" y="278" fill="#304d3d" font-family="Arial,sans-serif" font-size="20" font-weight="700" letter-spacing="3">RIDER</text>
+    <circle cx="439" cy="222" r="54" fill="#dff5e9"/>
+    <path d="M418 222h42M439 201v42" stroke="#087443" stroke-width="10" stroke-linecap="round"/>
+  </g>
+  <circle cx="510" cy="86" r="9" fill="#9be568"/><circle cx="116" cy="328" r="7" fill="#087443" opacity=".5"/>
+</svg>
