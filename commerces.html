@@ -10,7 +10,7 @@
   <link rel="stylesheet" href="styles.css" />
   <script src="site-config.js" defer></script>
   <script src="app.js" defer></script>
-</head>
+<link rel="icon" href="favicon.svg" type="image/svg+xml"/><link rel="canonical" href="https://www.rider.ci/commerces.html"/><meta property="og:type" content="website"/><meta property="og:site_name" content="RIDER"/><meta property="og:locale" content="fr_CI"/><meta property="og:title" content="Restaurants &amp; Magasins — RIDER Eats"/><meta property="og:description" content="Découvrez le parcours partenaire RIDER Eats pour les restaurants et magasins d’Abidjan."/><meta property="og:url" content="https://www.rider.ci/commerces.html"/><meta property="og:image" content="https://www.rider.ci/assets/abidjan-courier-hero.png"/><meta name="twitter:card" content="summary_large_image"/></head>
 <body data-page="merchants" class="eats-page">
   <a class="skip-link" href="#main">Passer au contenu</a>
   <div data-site-header></div>
@@ -63,25 +63,28 @@
 
     <section class="section eats-registration" id="partner-registration" aria-labelledby="partner-registration-title">
       <div class="wrap eats-registration-grid">
-        <div class="eats-registration-copy"><span class="eyebrow">Restaurants &amp; magasins</span><h2 id="partner-registration-title">Parlons de votre activité.</h2><p class="lead">Le service de réception des demandes et la création de comptes partenaires ne sont pas encore connectés à ce site. Aucun renseignement ne sera envoyé depuis le formulaire ci-dessous.</p><div class="eats-registration-contact"><span>Vous pouvez préparer votre échange avec RIDER :</span><a data-rider-contact="contact" href="mailto:contact@rider.ci">contact@rider.ci</a></div></div>
+        <div class="eats-registration-copy"><span class="eyebrow">Restaurants &amp; magasins</span><h2 id="partner-registration-title">Parlons de votre activité.</h2><p class="lead">Présentez votre restaurant ou votre magasin : l’équipe RIDER vous recontacte pour ouvrir votre boutique dans l’application.</p><div class="eats-registration-contact"><span>Vous pouvez aussi écrire à RIDER :</span><a data-rider-contact="contact" href="mailto:contact@rider.ci">contact@rider.ci</a></div></div>
         <form class="form-shell request-form eats-partner-form" data-rider-form="merchantLead">
-          <h2>Créer mon compte partenaire</h2>
-          <p class="form-notice">Le compte partenaire ne peut pas encore être créé ici. N’inscrivez pas de données personnelles dans ce formulaire.</p>
-          <fieldset disabled aria-describedby="merchant-form-status"><legend class="visually-hidden">Informations de partenariat RIDER Eats</legend>
+          <h2>Devenir partenaire RIDER EATS</h2>
+          <fieldset aria-describedby="merchant-form-status"><legend class="visually-hidden">Informations de partenariat RIDER Eats</legend>
             <span class="field-label">Quelle option décrit le mieux votre activité&nbsp;?</span>
             <div class="business-type-grid eats-business-types">
-              <label class="business-type-option"><span><input type="radio" name="type" value="restaurant" required/> <strong>Restaurant</strong></span><img src="assets/eats-icon-restaurant.png" alt="" width="80" height="72"/></label>
-              <label class="business-type-option"><span><input type="radio" name="type" value="commerce" required/> <strong>Magasin</strong></span><img src="assets/eats-icon-commerce.webp" alt="" width="80" height="72"/></label>
+              <label class="business-type-option"><span><input type="radio" name="merchant_type" value="Restaurant" required/> <strong>Restaurant</strong></span><img src="assets/eats-icon-restaurant.png" alt="" width="80" height="72"/></label>
+              <label class="business-type-option"><span><input type="radio" name="merchant_type" value="Magasin" required/> <strong>Magasin</strong></span><img src="assets/eats-icon-commerce.webp" alt="" width="80" height="72"/></label>
             </div>
             <div class="field-grid">
               <div class="field"><label for="merchant-name">Nom du contact</label><input id="merchant-name" name="name" autocomplete="name" required minlength="2"/></div>
               <div class="field"><label for="merchant-business">Nom du restaurant ou du magasin</label><input id="merchant-business" name="business" required minlength="2" autocomplete="organization"/></div>
               <div class="field"><label for="merchant-email">Adresse e-mail</label><input id="merchant-email" name="email" type="email" autocomplete="email" required/></div>
               <div class="field"><label for="merchant-phone">Téléphone</label><div class="phone-field"><span class="phone-country" aria-label="Côte d’Ivoire, indicatif plus 225"><svg class="ci-flag" viewBox="0 0 24 16" aria-hidden="true"><path fill="#f77f00" d="M0 0h8v16H0z"/><path fill="#fff" d="M8 0h8v16H8z"/><path fill="#009e60" d="M16 0h8v16h-8z"/></svg><span>+225</span></span><input id="merchant-phone" name="phone" type="tel" autocomplete="tel-national" inputmode="tel" required/></div></div>
+              <div class="field"><label for="merchant-commune">Commune</label><select id="merchant-commune" name="neighborhood" required><option value="">Choisir une commune</option><option>Abobo</option><option>Adjamé</option><option>Attécoubé</option><option>Cocody</option><option>Koumassi</option><option>Marcory</option><option>Plateau</option><option>Port-Bouët</option><option>Treichville</option><option>Yopougon</option><option>Bingerville</option><option>Songon</option><option>Anyama</option></select></div>
+              <div class="field field-full"><label for="merchant-message">Votre activité (facultatif)</label><textarea id="merchant-message" name="message" rows="3" maxlength="1500"></textarea></div>
             </div>
+            <input type="hidden" name="city" value="Abidjan"/>
+            <label class="consent-field" for="merchant-consent"><input id="merchant-consent" type="checkbox" name="consent" value="yes" required/><span>J’accepte que RIDER utilise ces informations pour me recontacter, selon la <a href="confidentialite.html">politique de confidentialité</a>.</span></label><div class="hp-field" aria-hidden="true"><label for="merchant-website">Ne pas remplir</label><input id="merchant-website" name="website" type="text" tabindex="-1" autocomplete="off"/></div>
           </fieldset>
-          <button class="button button-wide" type="submit" disabled>Création de compte indisponible</button>
-          <p class="form-status" id="merchant-form-status" data-form-status role="status" aria-live="polite">Le service de création et de réception n’est pas configuré. Les champs restent désactivés ; aucune donnée n’est collectée.</p>
+          <button class="button button-wide" type="submit">Envoyer ma demande</button>
+          <p class="form-status" id="merchant-form-status" data-form-status role="status" aria-live="polite"></p>
           <p class="quick-login">Déjà inscrit&nbsp;? <a href="connexion.html">Se connecter</a></p>
         </form>
       </div>

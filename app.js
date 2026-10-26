@@ -9,7 +9,7 @@
   };
   const menuGroups = [
     { title: "Découvrir", links: [["Aperçu RIDER", "index.html#parcours", "home"], ["Avantages livreur", "avantages.html", "couriers"], ["Assistance et FAQ", "faq.html", "support"]] },
-    { title: "Services", links: [["Télécharger RIDER", "applications.html", "apps"], ["RIDER FRET", "rider-fret.html", "freight"], ["RIDER TRAJET", "rider-trajet.html", "rides"], ["RIDER TICKETS", "rider-tickets.html", "tickets"]] },
+    { title: "Services", links: [["Télécharger RIDER", "applications.html", "apps"], ["RIDER TICKETS", "rider-tickets.html", "tickets"], ["Organisateurs d’événements", "organisateurs.html", "organizers"]] },
     { title: "Rejoindre RIDER", links: [["Devenir RIDER", "livreurs.html", "couriers"], ["Ajouter un restaurant ou un magasin", "commerces.html", "merchants"], ["Partenaires de flotte", "flottes.html", "fleets"]] }
   ];
 
@@ -53,7 +53,8 @@
               <a class="menu-shortcut" href="livreurs.html"><span class="shortcut-mark" aria-hidden="true">01</span><span><strong>Devenir livreur</strong><small>Découvrir le parcours RIDER</small></span><span aria-hidden="true">→</span></a>
               <a class="menu-shortcut" href="commerces.html"><span class="shortcut-mark" aria-hidden="true">02</span><span><strong>Ajouter un restaurant ou un magasin</strong><small>Parcours partenaire RIDER Eats</small></span><span aria-hidden="true">→</span></a>
               <a class="menu-shortcut" href="flottes.html"><span class="shortcut-mark" aria-hidden="true">03</span><span><strong>Inscrire une flotte</strong><small>Espace partenaire dédié</small></span><span aria-hidden="true">→</span></a>
-              <a class="menu-shortcut menu-shortcut-muted" href="applications.html"><span class="shortcut-mark" aria-hidden="true">04</span><span><strong>Télécharger RIDER</strong><small>Disponibilité des applications</small></span><span aria-hidden="true">→</span></a>
+              <a class="menu-shortcut" href="rider-tickets.html"><span class="shortcut-mark" aria-hidden="true">★</span><span><strong>RIDER TICKETS</strong><small>Billets d’événements, ouvert à tous</small></span><span aria-hidden="true">→</span></a>
+              <a class="menu-shortcut menu-shortcut-muted" href="applications.html"><span class="shortcut-mark" aria-hidden="true">04</span><span><strong>Télécharger RIDER</strong><small>Android · version pilote</small></span><span aria-hidden="true">→</span></a>
             </aside>
           </nav>
         </div>
@@ -72,7 +73,7 @@
             <p class="footer-market">${config.market || "Abidjan, Côte d’Ivoire"}</p>
           </div>
           <div><h2>Découvrir</h2><a href="livreurs.html">Devenir RIDER</a><a href="avantages.html">Avantages livreur</a><a href="commerces.html">Ajouter un restaurant ou un magasin</a><a href="flottes.html">Partenaires de flotte</a></div>
-          <div><h2>Services</h2><a href="applications.html">Télécharger l’application</a><a href="rider-fret.html">RIDER FRET</a><a href="rider-trajet.html">RIDER TRAJET</a><a href="rider-tickets.html">RIDER TICKETS</a></div>
+          <div><h2>Services</h2><a href="applications.html">Télécharger l’application</a><a href="rider-tickets.html">RIDER TICKETS</a><a href="organisateurs.html">Organisateurs d’événements</a></div>
           <div class="footer-contacts"><h2>Contact et informations</h2><a href="${config.contactPhoneHref || "tel:0586395757"}">${icons.phone}<span>${config.contactPhone || "0586395757"}</span></a><a href="mailto:${config.contactEmail || "contact@rider.ci"}">${icons.mail}<span>${config.contactEmail || "contact@rider.ci"}</span></a><a href="mailto:${config.supportEmail || "support@rider.ci"}">${icons.mail}<span>Assistance RIDER</span></a><a href="faq.html">Questions fréquentes</a><a href="conditions.html">Conditions générales</a><a href="confidentialite.html">Confidentialité</a></div>
         </div>
         <div class="wrap footer-bottom"><span>© <span data-year></span> RIDER</span><span class="social-links"><a href="${config.socialLinks?.instagram || "https://www.instagram.com/rider_bikeci/"}" target="_blank" rel="noopener noreferrer" aria-label="RIDER sur Instagram (nouvel onglet)">${icons.instagram}<span>Instagram</span></a><a href="${config.socialLinks?.facebook || "https://www.facebook.com/share/19uwiDn8W3/"}" target="_blank" rel="noopener noreferrer" aria-label="RIDER sur Facebook (nouvel onglet)">${icons.facebook}<span>Facebook</span></a></span><span>Site public — Côte d’Ivoire</span></div>
@@ -199,23 +200,95 @@
     showStep(0);
   });
 
+  /* Formulaires de demande (26/10/2026) : envoyés au point de réception RIDER, champ « kind » selon le parcours.
+     Requête simple (URLSearchParams) : aucun en-tête personnalisé, aucune donnée gardée dans le navigateur. */
+  const formKinds = { courierSignup: "COURIER", merchantLead: "MERCHANT", fleetLead: "FLEET", organizerLead: "ORGANIZER" };
+  const leadFields = ["name", "business", "email", "phone", "city", "neighborhood", "merchant_type", "fleet_size",
+    "event_types", "message", "consent", "website"];
   document.querySelectorAll("[data-rider-form]").forEach(form => {
     const key = form.dataset.riderForm;
-    const endpoint = config.apiEndpoints?.[key];
-    const contractConfirmed = config.apiContractsConfirmed?.[key] === true;
+    const endpoint = config.apiEndpoints?.[key] || config.leadsEndpoint;
+    const ready = Boolean(endpoint && formKinds[key] && config.apiContractsConfirmed?.[key] === true);
     const fieldset = form.querySelector("fieldset");
     const submit = form.querySelector('[type="submit"]');
     const status = form.querySelector("[data-form-status]");
-    if (fieldset) fieldset.disabled = true;
-    if (submit) submit.disabled = true;
-    if (status) {
-      status.textContent = endpoint && contractConfirmed
-        ? "Le contrat de réception est indiqué comme confirmé, mais le connecteur de soumission n’est pas déployé sur ce site. Aucune donnée n’est envoyée."
-        : "La connexion serveur n’est pas configurée. Aucune donnée n’est collectée depuis ce formulaire.";
+    const label = submit ? submit.textContent : "";
+    const say = (text, kind) => { if (status) { status.textContent = text; status.dataset.state = kind || ""; } };
+    if (!ready) {
+      if (fieldset) fieldset.disabled = true;
+      if (submit) submit.disabled = true;
+      say(`L’envoi en ligne est momentanément indisponible. Écrivez à ${config.contactEmail || "contact@rider.ci"}.`, "error");
+      form.addEventListener("submit", event => event.preventDefault());
+      return;
     }
-    form.addEventListener("submit", event => {
+    if (fieldset) fieldset.disabled = false;
+    if (submit) submit.disabled = false;
+    form.addEventListener("submit", async event => {
       event.preventDefault();
-      if (status) status.textContent = "Aucune demande n’a été transmise : le connecteur de réception RIDER n’est pas disponible sur ce site.";
+      if (!form.checkValidity()) { form.reportValidity(); return; }
+      const data = new FormData(form);
+      const params = new URLSearchParams();
+      params.set("kind", formKinds[key]);
+      leadFields.forEach(name => {
+        const values = data.getAll(name).map(v => String(v).trim()).filter(Boolean);
+        if (values.length) params.set(name, values.join(", "));
+      });
+      if (!params.has("website")) params.set("website", "");
+      if (submit) { submit.disabled = true; submit.textContent = "Envoi…"; }
+      say("Envoi de votre demande…", "pending");
+      try {
+        const response = await fetch(endpoint, { method: "POST", body: params });
+        let body = {};
+        try { body = await response.json(); } catch (_) { body = {}; }
+        if (response.status === 201 || (response.ok && body.ok)) {
+          say(`Merci ! Votre demande est bien enregistrée${body.reference ? ` (référence ${body.reference})` : ""}. L’équipe RIDER vous recontacte.`, "success");
+          form.reset();
+        } else if (response.status === 429) {
+          say("Trop de demandes envoyées depuis votre connexion. Réessayez dans quelques minutes.", "error");
+        } else {
+          say(body.message || "Votre demande n’a pas pu être enregistrée. Vérifiez les champs puis réessayez.", "error");
+        }
+      } catch (_) {
+        say(`Connexion impossible au service RIDER. Vérifiez votre connexion Internet puis réessayez, ou écrivez à ${config.contactEmail || "contact@rider.ci"}.`, "error");
+      } finally {
+        if (submit) { submit.disabled = false; submit.textContent = label; }
+      }
     });
   });
+
+  /* Téléchargement des applications (26/10/2026) : carte « Flashez pour télécharger l’app » sur ordinateur, bouton
+     « Télécharger l’app » sur téléphone. La fermeture est mémorisée sur cet appareil quand le navigateur le permet. */
+  const popKey = "rider_download_pop_closed";
+  const downloadsUrl = config.downloadsUrl || "https://telechargements.rider.ci/";
+  let popClosed = false;
+  try { popClosed = window.localStorage.getItem(popKey) === "1"; } catch (_) { popClosed = false; }
+  if (page !== "apps") {
+    const fab = document.createElement("a");
+    fab.className = "download-fab";
+    fab.href = "applications.html";
+    fab.textContent = "Télécharger l’app";
+    document.body.appendChild(fab);
+  }
+  if (page !== "apps" && !popClosed) {
+    const pop = document.createElement("aside");
+    pop.className = "download-pop";
+    pop.setAttribute("role", "dialog");
+    pop.setAttribute("aria-label", "Télécharger l’application RIDER");
+    pop.setAttribute("aria-describedby", "download-pop-text");
+    pop.innerHTML = `
+      <span class="download-pop-tab" aria-hidden="true">RIDER</span>
+      <button class="download-pop-close" type="button" aria-label="Fermer la fenêtre de téléchargement"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg></button>
+      <p class="download-pop-title" id="download-pop-text">Flashez pour télécharger l’app</p>
+      <a class="download-pop-qr" href="${downloadsUrl}" aria-label="Ouvrir l’espace de téléchargement RIDER"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 132 132" role="img" aria-label="QR code vers l’espace de téléchargement RIDER" class="download-qr-svg"><g transform="scale(4)"><path fill="#fff" d="M0 0h33v33h-33z"/><path stroke="#10221b" d="M2 2.5h7m2 0h2m2 0h1m2 0h1m2 0h1m2 0h7m-29 1h1m5 0h1m2 0h2m2 0h3m6 0h1m5 0h1m-29 1h1m1 0h3m1 0h1m5 0h2m2 0h2m2 0h1m1 0h1m1 0h3m1 0h1m-29 1h1m1 0h3m1 0h1m2 0h2m1 0h4m3 0h2m1 0h1m1 0h3m1 0h1m-29 1h1m1 0h3m1 0h1m4 0h1m1 0h2m1 0h3m3 0h1m1 0h3m1 0h1m-29 1h1m5 0h1m1 0h4m1 0h2m2 0h4m1 0h1m5 0h1m-29 1h7m1 0h1m1 0h1m1 0h1m1 0h1m1 0h1m1 0h1m1 0h1m1 0h7m-20 1h2m3 0h1m2 0h1m1 0h2m-21 1h1m2 0h1m1 0h2m1 0h1m1 0h1m4 0h2m2 0h1m1 0h1m1 0h1m-24 1h2m1 0h1m4 0h2m4 0h2m1 0h2m1 0h3m2 0h1m2 0h1m-29 1h1m3 0h1m1 0h7m4 0h3m3 0h5m-28 1h1m2 0h3m1 0h2m5 0h2m3 0h1m2 0h2m2 0h2m-26 1h2m1 0h8m3 0h2m2 0h3m2 0h1m1 0h2m-24 1h1m1 0h1m1 0h1m2 0h1m2 0h2m2 0h3m-17 1h3m3 0h1m5 0h2m1 0h1m2 0h6m-27 1h3m2 0h1m1 0h6m1 0h6m2 0h2m1 0h1m-27 1h2m3 0h1m1 0h2m1 0h1m1 0h3m1 0h1m2 0h2m5 0h1m-26 1h2m1 0h1m1 0h1m1 0h2m10 0h3m1 0h1m2 0h1m-29 1h1m2 0h2m1 0h2m2 0h1m2 0h1m8 0h3m2 0h2m-25 1h1m2 0h1m1 0h2m2 0h1m1 0h3m2 0h1m1 0h1m4 0h2m-29 1h1m2 0h5m1 0h2m1 0h1m1 0h3m3 0h5m1 0h1m-19 1h1m4 0h1m2 0h2m1 0h2m3 0h1m1 0h3m-29 1h7m2 0h1m1 0h4m1 0h1m3 0h1m1 0h1m1 0h1m2 0h1m-28 1h1m5 0h1m1 0h1m2 0h1m1 0h1m4 0h1m1 0h1m3 0h3m-27 1h1m1 0h3m1 0h1m3 0h2m2 0h1m1 0h2m2 0h5m3 0h1m-29 1h1m1 0h3m1 0h1m1 0h1m2 0h4m2 0h4m1 0h6m-28 1h1m1 0h3m1 0h1m2 0h1m1 0h1m1 0h2m1 0h1m1 0h2m1 0h1m2 0h3m1 0h1m-29 1h1m5 0h1m2 0h1m6 0h2m1 0h3m1 0h1m3 0h1m-28 1h7m1 0h3m4 0h1m1 0h2m1 0h1m1 0h3m2 0h1"/></g></svg></a>
+      <p class="download-pop-note">Android · version pilote</p>`;
+    document.body.appendChild(pop);
+    const close = () => {
+      pop.remove();
+      try { window.localStorage.setItem(popKey, "1"); } catch (_) { /* navigateur sans stockage : rien n'est gardé */ }
+    };
+    pop.querySelector(".download-pop-close").addEventListener("click", close);
+    document.addEventListener("keydown", event => {
+      if (event.key === "Escape" && document.body.contains(pop) && (pop.contains(document.activeElement) || !menuButton || menuButton.getAttribute("aria-expanded") !== "true")) close();
+    });
+  }
 })();
