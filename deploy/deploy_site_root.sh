@@ -21,7 +21,7 @@ for f in index.html styles.css app.js site-config.js applications.html organisat
 done
 if grep -rqE "api\.rider\.ci/api" "$SRC"/*.html "$SRC"/*.js; then stop "URL d'API de production trouvee : non prevu."; fi
 # APK servis par le site (26/10/2026) : presents et conformes a l'empreinte affichee sur applications.html.
-for apk in rider-client-pilote-1.0.12-15-36c4e9b.apk:36c25f78973ec6c36f81dd71545c332c38f5ca9fa8aed09b17222426348cd71a            rider-bike-pilote-1.0.12-14-120f0fd.apk:3a5bbcd421b5a19da3df8c14c67eec0c4dcd3e7e89e51d69a5fa125cb46eeb6d; do
+for apk in rider-client-pilote-1.0.15-18-113e75f.apk:1d2b3543a6833c10ffcff1f5e4c7531811522de699a81c84560d3ceff3786136 rider-bike-pilote-1.0.14-16-113e75f.apk:34573204d21ffedafca5a02fdd6c7d7e75d425777f514176121a0665ecfecd17; do
   f=${apk%%:*}; want=${apk##*:}
   [[ -s $SRC/apk/$f ]] || stop "apk/$f absent du dossier du site."
   [[ $(sha256sum "$SRC/apk/$f" | cut -c1-64) == "$want" ]] || stop "apk/$f : empreinte differente de celle affichee."
