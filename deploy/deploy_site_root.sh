@@ -21,7 +21,7 @@ for f in index.html styles.css app.js site-config.js applications.html organisat
 done
 if grep -rqE "api\.rider\.ci/api" "$SRC"/*.html "$SRC"/*.js; then stop "URL d'API de production trouvee : non prevu."; fi
 # APK servis par le site (26/10/2026) : presents et conformes a l'empreinte affichee sur applications.html.
-for apk in rider-client-pilote-1.0.15-18-113e75f.apk:1d2b3543a6833c10ffcff1f5e4c7531811522de699a81c84560d3ceff3786136 rider-bike-pilote-1.0.14-16-113e75f.apk:34573204d21ffedafca5a02fdd6c7d7e75d425777f514176121a0665ecfecd17; do
+for apk in rider-client-pilote-1.0.16-19-33d15b5.apk:525e2378bd9ac3fa249fff78f8316c456159dd74d788020fc1ff553ce06e4130 rider-bike-pilote-1.0.14-16-113e75f.apk:34573204d21ffedafca5a02fdd6c7d7e75d425777f514176121a0665ecfecd17; do
   f=${apk%%:*}; want=${apk##*:}
   [[ -s $SRC/apk/$f ]] || stop "apk/$f absent du dossier du site."
   [[ $(sha256sum "$SRC/apk/$f" | cut -c1-64) == "$want" ]] || stop "apk/$f : empreinte differente de celle affichee."
@@ -56,7 +56,7 @@ for p in applications.html organisateurs.html rider-tickets.html sitemap.xml rob
   c=$(curl -s -o /dev/null -w '%{http_code}' "https://www.rider.ci/$p") || c=000
   echo "  $p -> $c"
 done
-for f in rider-client-pilote-1.0.15-18-113e75f.apk rider-bike-pilote-1.0.14-16-113e75f.apk; do
+for f in rider-client-pilote-1.0.16-19-33d15b5.apk rider-bike-pilote-1.0.14-16-113e75f.apk; do
   r=$(curl -s -o /dev/null -r 0-99 -w '%{http_code} %{content_type}' "https://www.rider.ci/apk/$f") || r=000
   echo "  apk/$f -> $r (attendu 206 ou 200, application/vnd.android.package-archive)"
   [[ $r == 20[06]* ]] || { trap - ERR; restore; stop "apk/$f non servi ($r) : site precedent restaure."; }
