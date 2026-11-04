@@ -56,7 +56,7 @@ for p in applications.html organisateurs.html rider-tickets.html sitemap.xml rob
   c=$(curl -s -o /dev/null -w '%{http_code}' "https://www.rider.ci/$p") || c=000
   echo "  $p -> $c"
 done
-for f in rider-client-pilote-1.0.12-15-36c4e9b.apk rider-bike-pilote-1.0.12-14-120f0fd.apk; do
+for f in rider-client-pilote-1.0.15-18-113e75f.apk rider-bike-pilote-1.0.14-16-113e75f.apk; do
   r=$(curl -s -o /dev/null -r 0-99 -w '%{http_code} %{content_type}' "https://www.rider.ci/apk/$f") || r=000
   echo "  apk/$f -> $r (attendu 206 ou 200, application/vnd.android.package-archive)"
   [[ $r == 20[06]* ]] || { trap - ERR; restore; stop "apk/$f non servi ($r) : site precedent restaure."; }
