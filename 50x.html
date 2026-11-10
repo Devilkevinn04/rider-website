@@ -1,0 +1,59 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1"/>
+<meta name="theme-color" content="#087443"/>
+<meta name="robots" content="noindex"/>
+<title>Service momentanément indisponible — RIDER</title>
+<!--
+  Page d'erreur serveur (500, 502, 503, 504).
+
+  VOLONTAIREMENT AUTONOME : styles en ligne, aucun JavaScript, aucune feuille de style
+  ni police externe. Cette page s'affiche quand quelque chose ne va pas cote serveur ;
+  elle ne doit dependre d'aucune ressource susceptible d'etre indisponible au meme
+  moment. Une page d'erreur qui s'affiche nue inquiete plus qu'elle ne rassure.
+-->
+<style>
+  :root{ --vert:#087443; --encre:#10221b; --gris:#5d6b64; --fond:#f4f8f5; --trait:#dce8e0; --papier:#fff; }
+  @media (prefers-color-scheme: dark){
+    :root{ --vert:#3faa77; --encre:#eef4f0; --gris:#9fb0a7; --fond:#0d1512; --trait:#223029; --papier:#141e1a; }
+  }
+  *{box-sizing:border-box}
+  body{margin:0;background:var(--fond);color:var(--encre);
+       font:16px/1.6 system-ui,-apple-system,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;
+       min-height:100vh;display:grid;place-items:center;padding:24px 16px}
+  .boite{max-width:520px;width:100%;text-align:center}
+  .logo{width:64px;height:64px;margin:0 auto 28px;border-radius:18px;background:var(--vert);
+        display:grid;place-items:center;color:#fff;font-weight:800;font-size:26px;letter-spacing:-1px}
+  h1{font-size:clamp(24px,5.5vw,32px);line-height:1.2;margin:0 0 14px;letter-spacing:-.02em}
+  p{margin:0 0 14px;color:var(--gris)}
+  .carte{background:var(--papier);border:1px solid var(--trait);border-radius:16px;
+         padding:22px;margin-top:28px;text-align:left}
+  .carte h2{font-size:15px;margin:0 0 10px;color:var(--encre)}
+  .carte p{font-size:14px;margin:0 0 8px}
+  a{color:var(--vert);font-weight:600}
+  .bouton{display:inline-block;margin-top:22px;background:var(--vert);color:#fff;text-decoration:none;
+          font-weight:650;padding:14px 28px;border-radius:12px}
+  .pied{margin-top:28px;font-size:13px;color:var(--gris)}
+</style>
+</head>
+<body>
+  <div class="boite">
+    <div class="logo">R</div>
+    <h1>Service momentanément indisponible</h1>
+    <p>Nos serveurs rencontrent une difficulté passagère. Ce n’est pas vous : réessayez dans quelques instants.</p>
+    <p><strong>Votre compte, vos commandes et votre argent ne sont pas affectés.</strong></p>
+
+    <a class="bouton" href="/">Réessayer</a>
+
+    <div class="carte">
+      <h2>Si cela persiste</h2>
+      <p>Écrivez à <a href="mailto:support@rider.ci">support@rider.ci</a></p>
+      <p>Ou appelez le <a href="tel:0586395757">05 86 39 57 57</a></p>
+    </div>
+
+    <p class="pied">RIDER · Abidjan, Côte d’Ivoire</p>
+  </div>
+</body>
+</html>
