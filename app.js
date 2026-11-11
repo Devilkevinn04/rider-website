@@ -74,7 +74,7 @@
           </div>
           <div><h2>Découvrir</h2><a href="livreurs.html">Devenir RIDER</a><a href="avantages.html">Avantages livreur</a><a href="commerces.html">Ajouter un restaurant ou un magasin</a><a href="flottes.html">Partenaires de flotte</a></div>
           <div><h2>Services</h2><a href="applications.html">Télécharger l’application</a><a href="rider-tickets.html">RIDER TICKETS</a><a href="organisateurs.html">Organisateurs d’événements</a></div>
-          <div class="footer-contacts"><h2>Contact et informations</h2><a href="${config.contactPhoneHref || "tel:0586395757"}">${icons.phone}<span>${config.contactPhone || "0586395757"}</span></a><a href="mailto:${config.contactEmail || "contact@rider.ci"}">${icons.mail}<span>${config.contactEmail || "contact@rider.ci"}</span></a><a href="mailto:${config.supportEmail || "support@rider.ci"}">${icons.mail}<span>Assistance RIDER</span></a><a href="faq.html">Questions fréquentes</a><a href="conditions.html">Conditions générales</a><a href="confidentialite.html">Confidentialité</a></div>
+          <div class="footer-contacts"><h2>Contact et informations</h2><a href="${config.contactPhoneHref || "tel:0586395757"}">${icons.phone}<span>${config.contactPhone || "0586395757"}</span></a><a href="mailto:${config.contactEmail || "contact@rider.ci"}">${icons.mail}<span>${config.contactEmail || "contact@rider.ci"}</span></a><a href="mailto:${config.supportEmail || "support@rider.ci"}">${icons.mail}<span>Assistance RIDER</span></a><a href="faq.html">Questions fréquentes</a><a href="conditions.html">Conditions générales</a><a href="confidentialite.html">Confidentialité</a><a href="suppression-compte.html">Supprimer son compte</a></div>
         </div>
         <div class="wrap footer-bottom"><span>© <span data-year></span> RIDER</span><span class="social-links"><a href="${config.socialLinks?.instagram || "https://www.instagram.com/rider_bikeci/"}" target="_blank" rel="noopener noreferrer" aria-label="RIDER sur Instagram (nouvel onglet)">${icons.instagram}<span>Instagram</span></a><a href="${config.socialLinks?.facebook || "https://www.facebook.com/share/19uwiDn8W3/"}" target="_blank" rel="noopener noreferrer" aria-label="RIDER sur Facebook (nouvel onglet)">${icons.facebook}<span>Facebook</span></a></span><span>Site public — Côte d’Ivoire</span></div>
       </footer>`;
@@ -296,4 +296,36 @@
       if (event.key === "Escape" && document.body.contains(pop) && (pop.contains(document.activeElement) || !menuButton || menuButton.getAttribute("aria-expanded") !== "true")) close();
     });
   }
+})();
+
+/* ---------------------------------------------------------------------------
+   Limites de saisie des formulaires (11/11/2026).
+   Les attributs maxlength/pattern bloquent la longueur et la soumission, mais
+   pas le COLLAGE de caracteres interdits : ce filtre nettoie a la frappe et au
+   collage. Memes regles que les applications (rider_core/auth/auth_widgets.dart)
+   et que le backend (app/auth/schemas.py).
+--------------------------------------------------------------------------- */
+(() => {
+  const NAME_FORBIDDEN = /[^A-Za-z\u00C0-\u00D6\u00D8-\u00F6\u00F8-\u00FF' -]/g;
+
+  const filter = (input, clean) => {
+    const apply = () => {
+      const before = input.value;
+      const after = clean(before);
+      if (before === after) return;
+      const pos = input.selectionStart - (before.length - after.length);
+      input.value = after;
+      try { input.setSelectionRange(pos, pos); } catch (_) { /* champ sans curseur */ }
+    };
+    input.addEventListener("input", apply);
+    input.addEventListener("paste", () => window.setTimeout(apply, 0));
+  };
+
+  document.querySelectorAll('input[type="tel"]').forEach(input => {
+    filter(input, v => v.replace(/\D/g, "").slice(0, 10));
+  });
+
+  document.querySelectorAll('input[autocomplete="name"]').forEach(input => {
+    filter(input, v => v.replace(NAME_FORBIDDEN, "").slice(0, 70));
+  });
 })();
