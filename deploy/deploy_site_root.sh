@@ -20,8 +20,10 @@ for f in index.html styles.css app.js site-config.js applications.html organisat
   [[ -s $SRC/$f ]] || stop "$f absent de $SRC : dossier du site incomplet."
 done
 if grep -rqE "api\.rider\.ci/api" "$SRC"/*.html "$SRC"/*.js; then stop "URL d'API de production trouvee : non prevu."; fi
-# APK servis par le site (26/10/2026) : presents et conformes a l'empreinte affichee sur applications.html.
-for apk in rider-client-pilote-1.0.17-20-d97d9e4.apk:68ae65b12d364c989602b78666f26dbac99965ea3df8e6b2b1d2cbd29998ff5a rider-bike-pilote-1.0.14-16-113e75f.apk:34573204d21ffedafca5a02fdd6c7d7e75d425777f514176121a0665ecfecd17; do
+# APK servis par le site (empreintes mises a jour le 11/11/2026) : noms STABLES reellement
+# proposes au telechargement. La garde visait encore les APK pilotes retires du site,
+# ce qui bloquait tout deploiement.
+for apk in rider-bike.apk:48efca25f072456a660f037805784c63963708691d58acb026a85e44d1a90486 rider-client.apk:b2d92f47d3a38cd5070c723950975c78c6ccc5f1de7eb9cb1704cea41e7a9cd8; do
   f=${apk%%:*}; want=${apk##*:}
   [[ -s $SRC/apk/$f ]] || stop "apk/$f absent du dossier du site."
   [[ $(sha256sum "$SRC/apk/$f" | cut -c1-64) == "$want" ]] || stop "apk/$f : empreinte differente de celle affichee."
