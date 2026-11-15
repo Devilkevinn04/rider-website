@@ -360,7 +360,7 @@ fieldset:disabled input, fieldset:disabled select, fieldset:disabled textarea { 
 .requirement-card p { margin-bottom: 0; color: var(--muted); font-size: .84rem; }
 .requirement-note { margin-top: 22px; padding: 15px 17px; border-left: 3px solid #b97b16; border-radius: 8px 14px 14px 8px; background: #fff8e8; color: #59441e; font-size: .9rem; }
 .merchant-hero, .fleet-hero { position: relative; overflow: hidden; padding-block: clamp(52px, 7vw, 94px); color: white; background: var(--green-dark); }
-.merchant-hero::before, .fleet-hero::before { position: absolute; inset: 0; content: ""; background: radial-gradient(circle at 75% 20%, rgba(155,229,104,.2), transparent 34%), linear-gradient(120deg, rgba(4,29,22,.94), rgba(6,66,43,.78)), url("assets/abidjan-courier-hero.png") center 46% / cover; }
+.merchant-hero::before, .fleet-hero::before { position: absolute; inset: 0; content: ""; background: radial-gradient(circle at 75% 20%, rgba(155,229,104,.2), transparent 34%), linear-gradient(120deg, rgba(4,29,22,.94), rgba(6,66,43,.78)), url("assets/abidjan-courier-hero.webp") center 46% / cover; }
 .merchant-hero-grid, .fleet-hero-grid { position: relative; z-index: 1; display: grid; grid-template-columns: minmax(0, 1.1fr) minmax(360px, .75fr); align-items: center; gap: clamp(32px, 7vw, 90px); }
 .merchant-hero-copy h1, .fleet-hero-copy h1 { max-width: 740px; color: #e5ffed; font-size: clamp(2.8rem, 5.4vw, 5.1rem); }
 .merchant-hero-copy .lead, .fleet-hero-copy .lead { color: #d1e2d8; }
@@ -460,7 +460,7 @@ fieldset:disabled input, fieldset:disabled select, fieldset:disabled textarea { 
 .eats-header-actions .menu-toggle { display: none; }
 .eats-hero { position: relative; isolation: isolate; min-height: min(720px, calc(100svh - 78px)); display: flex; align-items: center; overflow: hidden; background: #062c20; color: white; }
 .eats-hero-photo, .eats-hero-shade { position: absolute; z-index: -1; inset: 0; }
-.eats-hero-photo { background: url("assets/rider-eats-hero-abidjan.png") 57% 50% / cover no-repeat; }
+.eats-hero-photo { background: url("assets/rider-eats-hero-abidjan.webp") 57% 50% / cover no-repeat; }
 .eats-hero-shade { background: linear-gradient(90deg, rgba(3,30,22,.97) 0%, rgba(3,30,22,.91) 37%, rgba(3,30,22,.47) 64%, rgba(3,30,22,.04) 100%), linear-gradient(0deg, rgba(3,30,22,.4), transparent 32%); }
 .eats-hero-grid { display: grid; grid-template-columns: minmax(0, 1fr); align-items: center; padding-block: clamp(66px, 8vw, 108px); }
 .eats-hero-copy { max-width: 740px; }
@@ -640,6 +640,114 @@ fieldset:disabled input, fieldset:disabled select, fieldset:disabled textarea { 
 .app-meta span { border-radius: 999px; padding: .3rem .7rem; background: var(--mint-soft); color: var(--green-dark); font-size: .8rem; font-weight: 750; }
 .install-steps { display: grid; gap: 10px; margin: 0; padding-left: 1.2rem; }
 .status-label.status-open { background: var(--mint); color: var(--green-dark); }
+/* Plate-forme pas encore disponible : volontairement NEUTRE, jamais verte - un
+   visiteur ne doit pas croire qu'il peut telecharger une version iPhone. */
+.status-label.status-soon { background: #ece9e2; color: #6b6356; }
+
+/* « Posez votre question » de la page d'assistance : visible seulement quand la
+   recherche ne trouve rien, donc concu pour ne jamais ressembler a un mur de
+   formulaire pose au milieu des reponses. */
+.faq-ask { margin-top: 26px; padding: 24px; border-radius: 18px; background: var(--wash, #f5f3ee);
+  border: 1px solid rgba(128, 128, 128, .18); display: grid; gap: 10px; }
+.faq-ask h2 { margin: 0; font-size: 1.15rem; }
+.faq-ask > p { margin: 0 0 6px; font-size: .95rem; opacity: .8; }
+.faq-ask label { font-size: .85rem; font-weight: 700; }
+.faq-ask textarea, .faq-ask input { width: 100%; padding: 12px 14px; border-radius: 12px; font: inherit;
+  border: 1px solid rgba(128, 128, 128, .35); background: #fff; color: inherit; }
+.faq-ask textarea { resize: vertical; min-height: 96px; }
+.faq-ask-actions { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 6px; }
+.faq-ask-status { margin: 4px 0 0; font-size: .9rem; min-height: 1.2em; }
+.faq-ask-status[data-state="success"] { color: var(--green-dark, #0b5c3a); font-weight: 700; }
+.faq-ask-status[data-state="error"] { color: #96321f; font-weight: 700; }
+@media (max-width: 540px) { .faq-ask { padding: 18px; } .faq-ask-actions .button { width: 100%; } }
+.faq-ask-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+.faq-ask-optional { font-weight: 500; opacity: .65; }
+.faq-ask-consent { display: flex; gap: 10px; align-items: flex-start; font-weight: 500; font-size: .9rem; }
+.faq-ask-consent input { width: auto; margin-top: 3px; }
+/* Champ piege anti-robot : invisible a l'oeil, jamais masque par display:none
+   (certains robots ignorent les champs caches de cette facon). */
+.faq-ask-trap { position: absolute; left: -9999px; width: 1px; height: 1px; opacity: 0; }
+@media (max-width: 540px) { .faq-ask-grid { grid-template-columns: 1fr; } }
+
+/* --- Bannieres defilantes -------------------------------------------------
+   Le cadre garde sa hauteur AVANT que les visuels arrivent (aspect-ratio) :
+   sans cela, chaque image repousserait le contenu en se chargeant. */
+.section-banners { padding-top: 0; }
+.banner-carousel { position: relative; overflow: hidden; border-radius: 20px; background: var(--wash, #f5f3ee); }
+.banner-track { display: flex; transition: transform .5s ease; }
+.banner-slide { position: relative; flex: 0 0 100%; display: block; text-decoration: none; color: #fff;
+  aspect-ratio: 3 / 1; min-height: 180px; }
+.banner-slide img { width: 100%; height: 100%; object-fit: cover; display: block; }
+/* Une illustration vectorielle n'est pas une photo : la recadrer en
+   « cover » lui coupe la moitie. On l'affiche entiere, sur un fond. */
+.banner-slide img[src$=".svg"] { object-fit: contain; padding: 22px;
+  background: var(--mint, #e8f1eb); }
+.banner-text { position: absolute; inset: auto 0 0 0; padding: 20px 24px; display: grid; gap: 4px;
+  background: linear-gradient(to top, rgba(0,0,0,.72), rgba(0,0,0,0)); }
+.banner-text strong { font-size: 1.3rem; line-height: 1.2; }
+.banner-text span { font-size: .95rem; opacity: .92; }
+.banner-arrow { position: absolute; top: 50%; transform: translateY(-50%); width: 40px; height: 40px;
+  border: 0; border-radius: 50%; background: rgba(255,255,255,.88); color: #111; font-size: 1.4rem;
+  line-height: 1; cursor: pointer; }
+.banner-prev { left: 12px; } .banner-next { right: 12px; }
+.banner-arrow:hover { background: #fff; }
+.banner-dots { position: absolute; left: 0; right: 0; bottom: 10px; display: flex; justify-content: center; gap: 8px; }
+.banner-dots button { width: 9px; height: 9px; padding: 0; border: 0; border-radius: 50%;
+  background: rgba(255,255,255,.5); cursor: pointer; }
+.banner-dots button[aria-selected="true"] { background: #fff; width: 22px; border-radius: 999px; }
+@media (max-width: 640px) {
+  .banner-slide { aspect-ratio: 16 / 10; }
+  .banner-text { padding: 14px 16px; } .banner-text strong { font-size: 1.05rem; }
+  .banner-arrow { width: 34px; height: 34px; }
+}
+/* Respect d'un reglage systeme : aucune transition pour qui demande moins
+   d'animations (le defilement automatique est coupe cote JavaScript). */
+@media (prefers-reduced-motion: reduce) { .banner-track { transition: none; } }
+
+/* --- Logos des partenaires ------------------------------------------------ */
+.partners-intro { margin: 0 0 22px; opacity: .78; }
+.partners-list { display: flex; flex-wrap: wrap; gap: 26px 40px; align-items: center; }
+.partner-logo { display: inline-flex; align-items: center; }
+/* HAUTEUR IMPOSEE, pas une hauteur maximale : un logo SVG sans dimensions
+   intrinseques se replie a zero avec max-height seul - il disparaissait
+   silencieusement de la page. Verifie dans le navigateur. */
+.partner-logo img { height: 46px; width: auto; max-width: 170px; object-fit: contain;
+  filter: grayscale(1); opacity: .72; transition: filter .2s ease, opacity .2s ease; }
+.partner-logo:hover img, .partner-logo:focus-visible img { filter: none; opacity: 1; }
+@media (max-width: 540px) { .partners-list { gap: 20px 26px; } .partner-logo img { height: 36px; } }
+
+/* --- Evenements publies --------------------------------------------------- */
+/* Logo officiel dans l'en-tete. Dimensions ECRITES dans la balise et ici :
+   une image sans taille connue fait sauter la mise en page au chargement. */
+/* Logo A GAUCHE du nom, et non au-dessus. La regle d'origine empile le bloc
+   (flex-direction: column) : poser display:flex sans redresser la direction
+   laissait le logo empile sur « RIDER ». On passe en grille, le logo occupe
+   la premiere colonne sur les deux lignes (nom + signature). */
+.brand-header { display: grid; grid-template-columns: auto auto; align-items: center;
+  column-gap: 10px; justify-content: start; }
+.brand-header .brand-logo { grid-column: 1; grid-row: 1 / span 2; width: 44px; height: 44px; display: block; }
+.brand-header .brand-wordmark { grid-column: 2; grid-row: 1; }
+.brand-header .brand-tagline { grid-column: 2; grid-row: 2; margin-top: 1px; }
+@media (max-width: 540px) { .brand-header .brand-logo { width: 34px; height: 34px; } }
+
+.events-intro { margin: 0 0 22px; opacity: .8; }
+.events-grid { display: grid; gap: 22px; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); }
+.event-card { border-radius: 18px; overflow: hidden; background: #fff;
+  border: 1px solid rgba(128,128,128,.18); display: flex; flex-direction: column; }
+/* Rapport fixe : la grille ne bouge pas pendant le chargement des affiches. */
+.event-poster { width: 100%; aspect-ratio: 3 / 4; object-fit: cover; display: block; background: var(--wash, #f5f3ee); }
+.event-poster-vide { background: linear-gradient(135deg, var(--mint, #e8f1eb), var(--wash, #f5f3ee)); }
+.event-body { padding: 16px; display: grid; gap: 6px; align-content: start; }
+.event-body h3 { margin: 2px 0 0; font-size: 1.05rem; line-height: 1.25; }
+.event-countdown { display: inline-flex; width: fit-content; padding: .3rem .6rem; border-radius: 999px;
+  background: var(--green-dark, #0b5c3a); color: #fff; font-size: .78rem; font-weight: 800;
+  font-variant-numeric: tabular-nums; }
+.event-when { margin: 0; font-size: .9rem; opacity: .82; text-transform: capitalize; }
+.event-where { margin: 0; font-size: .88rem; opacity: .7; }
+.event-price { margin: 2px 0 8px; font-size: .92rem; font-weight: 700; }
+.event-body .button { width: 100%; text-align: center; }
+@media (max-width: 540px) { .events-grid { grid-template-columns: 1fr 1fr; gap: 14px; }
+  .event-body { padding: 12px; } .event-body h3 { font-size: .95rem; } }
 
 .consent-field { display: flex; gap: 10px; align-items: flex-start; margin: 16px 0 4px; font-size: .88rem; color: var(--muted); }
 .consent-field input { width: 20px; height: 20px; margin-top: 2px; flex: 0 0 auto; accent-color: var(--green); }

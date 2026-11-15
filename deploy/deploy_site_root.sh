@@ -19,7 +19,33 @@ stop() { printf '\nARRET : %s\n' "$*" >&2; exit 1; }
 for f in index.html styles.css app.js site-config.js applications.html organisateurs.html; do
   [[ -s $SRC/$f ]] || stop "$f absent de $SRC : dossier du site incomplet."
 done
-if grep -rqE "api\.rider\.ci/api" "$SRC"/*.html "$SRC"/*.js; then stop "URL d'API de production trouvee : non prevu."; fi
+# Environnement d'API attendu par le site public. La garde a change de sens le
+# 15/11/2026 : elle refusait la PRODUCTION (l'API de production n'etait pas prete
+# en octobre, le site devait viser la recette). C'est l'inverse qu'il faut
+# empecher aujourd'hui - des demandes de vrais visiteurs envoyees a la recette
+# n'arrivent dans aucune console que quelqu'un regarde. Verifie avant bascule :
+# POST vide -> 422 sur api.rider.ci, la route existe et valide.
+# Sauvegardes egarees : tout fichier .bak, ~ ou .save present dans le dossier
+# source serait PUBLIE, et republie a chaque deploiement. C'est ainsi que
+# applications.html.bak-20261110-034810 est reste telechargeable publiquement
+# pendant cinq jours : le supprimer du site ne suffisait pas, il revenait.
+restes=$(find "$SRC" -maxdepth 2 \( -name '*.bak*' -o -name '*~' -o -name '*.save' -o -name '*.orig' \) -print)
+if [[ -n $restes ]]; then
+  stop "sauvegardes dans le dossier a publier (deplacez-les hors de $SRC) :
+$restes"
+fi
+if grep -rqE "api-staging\.rider\.ci" "$SRC"/*.html "$SRC"/*.js; then
+  stop "URL de RECETTE trouvee dans le site public : les demandes des visiteurs n'arriveraient pas en production."
+fi
+grep -q "api\.rider\.ci/api/v1/public/website-leads" "$SRC/site-config.js"   || stop "site-config.js ne pointe pas sur l'API de production : formulaires muets."
+
+# Estampille des fichiers statiques : l'adresse doit porter l'empreinte du
+# CONTENU, sinon Cloudflare et les navigateurs continuent de servir l'ancienne
+# version et la mise en ligne reste invisible - c'est arrive trois fois.
+for f in app.js site-config.js styles.css; do
+  attendu=$(sha256sum "$SRC/$f" | cut -c1-10)
+  grep -q "$f?v=$attendu" "$SRC/index.html"     || stop "estampille perimee pour $f (attendu v=$attendu). Lancez : python deploy/estampiller.py"
+done
 # APK servis par le site (empreintes mises a jour le 11/11/2026) : noms STABLES reellement
 # proposes au telechargement. La garde visait encore les APK pilotes retires du site,
 # ce qui bloquait tout deploiement.
@@ -58,7 +84,11 @@ for p in applications.html organisateurs.html rider-tickets.html sitemap.xml rob
   c=$(curl -s -o /dev/null -w '%{http_code}' "https://www.rider.ci/$p") || c=000
   echo "  $p -> $c"
 done
-for f in rider-client-pilote-1.0.17-20-d97d9e4.apk rider-bike-pilote-1.0.14-16-113e75f.apk; do
+# Les noms STABLES, ceux que la page propose reellement. Cette verification
+# visait encore deux APK pilotes retires du site : le jour ou ils seraient
+# nettoyes du dossier, le script aurait restaure le site precedent alors que
+# le deploiement etait bon.
+for f in rider-client.apk rider-bike.apk; do
   r=$(curl -s -o /dev/null -r 0-99 -w '%{http_code} %{content_type}' "https://www.rider.ci/apk/$f") || r=000
   echo "  apk/$f -> $r (attendu 206 ou 200, application/vnd.android.package-archive)"
   [[ $r == 20[06]* ]] || { trap - ERR; restore; stop "apk/$f non servi ($r) : site precedent restaure."; }

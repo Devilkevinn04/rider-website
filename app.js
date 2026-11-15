@@ -35,7 +35,8 @@
     header.innerHTML = `
       <header class="site-header">
         <div class="header-inner wrap">
-          <a class="brand" href="index.html" aria-label="RIDER, accueil">
+          <a class="brand brand-header" href="index.html" aria-label="RIDER, accueil">
+            <img class="brand-logo" src="assets/rider-logo.svg" alt="" width="40" height="40" aria-hidden="true"/>
             <span class="brand-wordmark" aria-hidden="true">RIDER</span>
             <span class="brand-tagline">${config.tagline || "La ville est notre terrain."}</span>
           </a>
@@ -125,6 +126,215 @@
     });
   }
 
+  /* BANNIERES DEFILANTES (15/11/2026).
+
+     Trois regles tenues ici, parce qu'un carrousel mal fait est pire que pas
+     de carrousel :
+
+     1. RIEN SANS CONTENU. Liste vide -> la section est retiree du document.
+        Un cadre vide sur une page d'accueil fait plus de mal qu'une absence.
+     2. LE MOUVEMENT S'ARRETE. Au survol, au focus clavier, et totalement si
+        le visiteur a demande moins d'animations (prefers-reduced-motion) -
+        un defilement qu'on ne peut pas arreter rend une page inutilisable
+        pour qui lit lentement.
+     3. AUCUN SAUT DE MISE EN PAGE. Le cadre garde sa hauteur des le depart,
+        les visuels ne poussent pas le contenu en arrivant. */
+  const banniereHote = document.querySelector("[data-rider-banners]");
+  if (banniereHote) {
+    const annonces = Array.isArray(config.banners) ? config.banners.filter(b => b && b.image && b.alt) : [];
+    if (!annonces.length) {
+      banniereHote.remove();
+    } else {
+      const sobre = window.matchMedia?.("(prefers-reduced-motion: reduce)")?.matches === true;
+      banniereHote.innerHTML = `
+        <div class="wrap">
+          <div class="banner-carousel" aria-roledescription="carrousel" aria-label="Annonces RIDER">
+            <div class="banner-track" data-banner-track></div>
+            ${annonces.length > 1 ? `
+            <button class="banner-arrow banner-prev" type="button" aria-label="Annonce précédente">‹</button>
+            <button class="banner-arrow banner-next" type="button" aria-label="Annonce suivante">›</button>
+            <div class="banner-dots" role="tablist" aria-label="Choisir une annonce" data-banner-dots></div>` : ""}
+          </div>
+        </div>`;
+      const piste = banniereHote.querySelector("[data-banner-track]");
+      const puces = banniereHote.querySelector("[data-banner-dots]");
+
+      annonces.forEach((a, i) => {
+        const lien = a.href ? document.createElement("a") : document.createElement("div");
+        lien.className = "banner-slide";
+        if (a.href) { lien.href = a.href; }
+        lien.setAttribute("role", "group");
+        lien.setAttribute("aria-roledescription", "annonce");
+        lien.setAttribute("aria-label", `${i + 1} sur ${annonces.length}`);
+        if (i !== 0) lien.setAttribute("aria-hidden", "true");
+        lien.innerHTML = `
+          <img src="${a.image}" alt="${a.alt}" loading="lazy" decoding="async"/>
+          <div class="banner-text">
+            ${a.title ? `<strong>${a.title}</strong>` : ""}
+            ${a.text ? `<span>${a.text}</span>` : ""}
+          </div>`;
+        piste.appendChild(lien);
+        if (puces) {
+          const puce = document.createElement("button");
+          puce.type = "button";
+          puce.setAttribute("role", "tab");
+          puce.setAttribute("aria-label", `Annonce ${i + 1}`);
+          puce.addEventListener("click", () => montrer(i, true));
+          puces.appendChild(puce);
+        }
+      });
+
+      let courante = 0;
+      let minuteur = null;
+      const montrer = (i, manuel) => {
+        courante = (i + annonces.length) % annonces.length;
+        piste.style.transform = `translateX(-${courante * 100}%)`;
+        [...piste.children].forEach((el, k) => {
+          el.toggleAttribute("aria-hidden", k !== courante);
+          el.tabIndex = k === courante ? 0 : -1;
+        });
+        if (puces) [...puces.children].forEach((p, k) => p.setAttribute("aria-selected", String(k === courante)));
+        if (manuel) relancer();
+      };
+      const relancer = () => {
+        clearInterval(minuteur);
+        const pas = Number(config.bannerIntervalMs ?? 6000);
+        if (!sobre && pas > 0 && annonces.length > 1) {
+          minuteur = setInterval(() => montrer(courante + 1), pas);
+        }
+      };
+      banniereHote.querySelector(".banner-prev")?.addEventListener("click", () => montrer(courante - 1, true));
+      banniereHote.querySelector(".banner-next")?.addEventListener("click", () => montrer(courante + 1, true));
+      banniereHote.addEventListener("mouseenter", () => clearInterval(minuteur));
+      banniereHote.addEventListener("mouseleave", relancer);
+      banniereHote.addEventListener("focusin", () => clearInterval(minuteur));
+      banniereHote.addEventListener("focusout", relancer);
+      montrer(0);
+      relancer();
+    }
+  }
+
+  /* LOGOS DES PARTENAIRES (page RIDER EATS). Meme regle : aucun logo
+     configure -> la section disparait. On n'affiche jamais un bandeau
+     « nos partenaires » vide, ni de faux logo pour meubler. */
+  const partenairesHote = document.querySelector("[data-rider-partners]");
+  if (partenairesHote) {
+    const partenaires = Array.isArray(config.partners) ? config.partners.filter(p => p && p.logo && p.name) : [];
+    if (!partenaires.length) {
+      partenairesHote.remove();
+    } else {
+      const liste = partenairesHote.querySelector("[data-partners-list]") || partenairesHote;
+      partenaires.forEach(p => {
+        const el = p.href ? document.createElement("a") : document.createElement("div");
+        el.className = "partner-logo";
+        if (p.href) { el.href = p.href; el.target = "_blank"; el.rel = "noopener noreferrer"; }
+        el.innerHTML = `<img src="${p.logo}" alt="${p.name}" loading="lazy" decoding="async"/>`;
+        liste.appendChild(el);
+      });
+    }
+  }
+
+  /* EVENEMENTS PUBLIES ET COMPTE A REBOURS (15/11/2026).
+
+     Les evenements viennent du serveur : ce que les organisateurs publient
+     depuis RIDER BUSINESS apparait ici sans toucher au site.
+
+     LE COMPTE A REBOURS SE CALE SUR L'HEURE DU SERVEUR, jamais sur celle du
+     visiteur. Un telephone mal regle - c'est courant - afficherait sinon
+     « dans 3 jours » pour un concert de ce soir, ou un evenement deja commence
+     comme a venir. On mesure l'ECART une fois, puis on compte avec l'horloge
+     locale corrigee de cet ecart.
+
+     Si l'API ne repond pas, la section DISPARAIT au lieu d'afficher une
+     erreur : un visiteur venu voir des concerts n'a que faire d'un incident
+     technique, et une grille vide donnerait l'impression qu'il n'y a rien. */
+  const sectionEvenements = document.querySelector("[data-rider-events]");
+  if (sectionEvenements) {
+    const grille = sectionEvenements.querySelector("[data-events-grid]");
+    const intro = sectionEvenements.querySelector("[data-events-intro]");
+    const point = config.apiEndpoints?.ticketEvents;
+    let ecartMs = 0;
+
+    const deuxChiffres = n => String(n).padStart(2, "0");
+    const restant = (iso) => {
+      const cible = new Date(iso).getTime();
+      const maintenant = Date.now() + ecartMs;
+      let delta = Math.floor((cible - maintenant) / 1000);
+      if (delta <= 0) return null;
+      const jours = Math.floor(delta / 86400); delta -= jours * 86400;
+      const heures = Math.floor(delta / 3600); delta -= heures * 3600;
+      const minutes = Math.floor(delta / 60);
+      const secondes = delta - minutes * 60;
+      return { jours, heures, minutes, secondes };
+    };
+    const texteRebours = (iso) => {
+      const r = restant(iso);
+      if (!r) return "C’est maintenant";
+      if (r.jours >= 1) return `${r.jours} j ${deuxChiffres(r.heures)} h ${deuxChiffres(r.minutes)} min`;
+      return `${deuxChiffres(r.heures)} h ${deuxChiffres(r.minutes)} min ${deuxChiffres(r.secondes)} s`;
+    };
+    const dateLisible = (iso) => new Date(iso).toLocaleString("fr-FR", {
+      weekday: "long", day: "numeric", month: "long", hour: "2-digit", minute: "2-digit"
+    });
+    const prixLisible = (p) => (p === null || p === undefined)
+      ? "" : `à partir de ${Math.round(p).toLocaleString("fr-FR")} FCFA`;
+    const echappe = (t) => String(t ?? "").replace(/[&<>"']/g,
+      c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+
+    const afficher = (evenements, base) => {
+      grille.innerHTML = "";
+      evenements.forEach(ev => {
+        const carte = document.createElement("article");
+        carte.className = "event-card";
+        const affiche = ev.poster_url
+          ? `<img class="event-poster" src="${base}${ev.poster_url}" alt="Affiche : ${echappe(ev.title)}" loading="lazy" decoding="async"/>`
+          : '<div class="event-poster event-poster-vide" aria-hidden="true"></div>';
+        const lieu = [ev.venue_name, ev.city].filter(Boolean).map(echappe).join(" · ");
+        carte.innerHTML = `${affiche}
+          <div class="event-body">
+            <span class="event-countdown" data-countdown="${ev.starts_at}">${texteRebours(ev.starts_at)}</span>
+            <h3>${echappe(ev.title)}</h3>
+            <p class="event-when">${ev.starts_at ? echappe(dateLisible(ev.starts_at)) : ""}</p>
+            ${lieu ? `<p class="event-where">${lieu}</p>` : ""}
+            ${ev.price_from !== null && ev.price_from !== undefined
+              ? `<p class="event-price">${prixLisible(ev.price_from)}</p>` : ""}
+            <a class="button button-secondary" href="applications.html">Acheter dans l’application</a>
+          </div>`;
+        grille.appendChild(carte);
+      });
+      // Une seule horloge pour toutes les cartes, plutot qu'un minuteur par
+      // evenement : vingt minuteurs independants finissent par se decaler.
+      setInterval(() => {
+        grille.querySelectorAll("[data-countdown]").forEach(el => {
+          el.textContent = texteRebours(el.dataset.countdown);
+        });
+      }, 1000);
+    };
+
+    (async () => {
+      if (!point) { sectionEvenements.remove(); return; }
+      try {
+        const reponse = await fetch(point, { headers: { Accept: "application/json" } });
+        if (!reponse.ok) throw new Error(String(reponse.status));
+        const corps = await reponse.json();
+        const evenements = Array.isArray(corps.events) ? corps.events : [];
+        if (corps.server_time) ecartMs = new Date(corps.server_time).getTime() - Date.now();
+        if (!evenements.length) {
+          // Aucun evenement publie : on le DIT, au lieu d'une grille vide.
+          grille.remove();
+          intro.textContent = "Aucun événement n’est en vente pour le moment. Revenez bientôt.";
+          return;
+        }
+        intro.textContent = evenements.length > 1
+          ? `${evenements.length} événements à venir à Abidjan.`
+          : "Un événement à venir à Abidjan.";
+        afficher(evenements, new URL(point).origin);
+      } catch (_) {
+        sectionEvenements.remove();
+      }
+    })();
+  }
+
   document.querySelectorAll("[data-year]").forEach(node => { node.textContent = new Date().getFullYear(); });
 
   document.querySelectorAll(".faq-item button").forEach(button => {
@@ -144,12 +354,95 @@
     const empty = document.querySelector("[data-faq-empty]");
     let selectedCategory = "all";
     const normalize = value => value.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLocaleLowerCase("fr");
+
+    /* La recherche cherchait la PHRASE entiere dans le texte de la question.
+       « comment payer une livraison ? » ne correspondait donc a rien : cette
+       suite de mots n'apparait nulle part. On cherche desormais MOT PAR MOT.
+
+       Les mots de liaison sont ignores (presents partout, ils feraient
+       correspondre n'importe quoi), ainsi que les mots de moins de 3 lettres. */
+    const MOTS_VIDES = new Set(["comment", "pourquoi", "quand", "quel", "quelle", "quels", "quelles", "est",
+      "sont", "pour", "avec", "dans", "une", "des", "les", "que", "qui", "quoi", "mon", "ton", "son", "mes",
+      "vos", "nos", "par", "sur", "aux", "cette", "faire", "puis", "peux", "peut", "dois", "doit", "suis",
+      "etre", "avoir", "vous", "nous", "tout", "tous", "plus", "pas", "sans", "chez", "elle", "ils", "faut",
+      "veux", "veut", "savoir", "rider", "marche", "fonctionne", "existe", "besoin", "aide", "trouve"]);
+
+    /* Un visiteur n'emploie pas le vocabulaire du site. Ces equivalences sont la
+       pour que sa question trouve la reponse qui existe deja. */
+    const SYNONYMES = {
+      prix: ["tarif", "cout", "coute", "frais", "montant"],
+      paiement: ["payer", "paye", "regler", "especes", "wave", "orange", "mtn", "moov", "momo"],
+      livreur: ["coursier", "livraison", "livrer"],
+      ios: ["iphone", "apple", "appstore"],
+      android: ["apk", "telecharger", "telechargement", "installer", "installation", "playstore"],
+      inscription: ["inscrire", "compte", "creer", "rejoindre", "candidature", "postuler"],
+      billet: ["ticket", "tickets", "evenement", "concert", "entree"],
+      commerce: ["restaurant", "boutique", "magasin", "marchand", "vendeur", "eats"],
+      flotte: ["flottes", "partenaire", "partenaires"],
+      suppression: ["supprimer", "effacer", "fermer"],
+      zone: ["quartier", "quartiers", "commune", "abidjan", "disponible", "disponibilite"],
+      remuneration: ["gain", "gains", "salaire", "revenu", "revenus", "gagner"]
+    };
+    /* Racine du mot, pour absorber les conjugaisons et les pluriels : sans
+       elle, « je m'inscris » ne trouvait pas « s'inscrire », et
+       « restaurateur » ne trouvait pas « restaurant ». Cinq lettres suffisent
+       en francais et evitent les rapprochements abusifs des racines trop
+       courtes. */
+    const racine = mot => (mot.length > 5 ? mot.slice(0, 5) : mot);
+    const etendre = mot => {
+      const sorties = [mot];
+      Object.entries(SYNONYMES).forEach(([cle, variantes]) => {
+        if (cle === mot || variantes.includes(mot)) sorties.push(cle, ...variantes);
+      });
+      return sorties;
+    };
+
+    /* Texte indexe : la question ET la reponse ET les mots-cles de l'article.
+       Chercher dans la seule question raterait une reponse qui contient
+       justement le mot demande. */
+    const indexes = new Map(faqItems.map(item => [item,
+      normalize(`${item.textContent} ${item.dataset.faqKeywords || ""}`)]));
+
+    // Ordre d'origine de la page, a restituer quand la recherche est vide : le
+    // reclassement DEPLACE les articles, et sans cette memoire la page restait
+    // melangee apres avoir efface la recherche - l'ordre choisi (voyageurs
+    // d'abord, confidentialite plus loin) etait perdu pour de bon.
+    const ordreInitial = [...faqItems];
+
+    const motsDeLaRecherche = () => normalize(faqSearch.value)
+      .split(/[^a-z0-9]+/)
+      .filter(mot => mot.length >= 3 && !MOTS_VIDES.has(mot));
+
+    /* Un SCORE, pas un simple oui/non : filtrer ne suffit pas. Les articles
+       restaient dans l'ordre de la page, donc la reponse la plus pertinente
+       pouvait arriver cinquieme - un visiteur lit la premiere et repart. */
+    const motsCles = new Map(faqItems.map(item => [item, normalize(item.dataset.faqKeywords || "")]));
+    const scoreDe = (item, mots) => {
+      const texte = indexes.get(item) || "";
+      const cles = motsCles.get(item) || "";
+      return mots.reduce((total, mot) => {
+        const variantes = etendre(mot).map(racine);
+        if (variantes.some(v => cles.includes(v))) return total + 1.5;   // mot-cle : intention explicite
+        if (variantes.some(v => texte.includes(v))) return total + 1;
+        return total;
+      }, 0);
+    };
     const updateFaq = () => {
-      const query = normalize(faqSearch.value.trim());
+      const mots = motsDeLaRecherche();
+      /* Les reponses qui couvrent TOUS les mots d'abord. A defaut, les trois
+         meilleures seulement : tout afficher noyait la question posee sous des
+         articles qui partagent un mot courant comme « livraison ». */
+      const classees = mots.length === 0 ? [] : faqItems
+        .map(item => ({ item, score: scoreDe(item, mots) }))
+        .filter(c => c.score > 0)
+        .sort((a, b) => b.score - a.score);
+      const completes = classees.filter(c => c.score >= mots.length);
+      const retenus = new Set((completes.length ? completes : classees.slice(0, 3)).map(c => c.item));
+      const meilleurScore = classees.length ? classees[0].score : 0;
       let visibleCount = 0;
       faqItems.forEach(item => {
         const matchesCategory = selectedCategory === "all" || item.dataset.faqCategory === selectedCategory;
-        const matchesQuery = !query || normalize(item.textContent).includes(query);
+        const matchesQuery = mots.length === 0 || retenus.has(item);
         const visible = matchesCategory && matchesQuery;
         item.hidden = !visible;
         if (!visible) {
@@ -161,9 +454,129 @@
         }
         if (visible) visibleCount++;
       });
-      if (result) result.textContent = `${visibleCount} question${visibleCount > 1 ? "s" : ""}`;
+      if (result) {
+        result.textContent = visibleCount === 0 ? "Aucune réponse ne correspond."
+          : `${visibleCount} réponse${visibleCount > 1 ? "s" : ""}`;
+      }
+      // Le formulaire « posez votre question » n'apparait que lorsqu'il sert
+      // vraiment : une recherche saisie qui ne trouve rien.
+      // Reordonner reellement les articles : le score ne sert a rien s'il ne
+      // change pas ce que le visiteur lit en premier.
+      const parent = ordreInitial[0].parentNode;
+      if (classees.length) {
+        classees.filter(c => retenus.has(c.item)).forEach(c => parent.appendChild(c.item));
+      } else if (mots.length === 0) {
+        ordreInitial.forEach(item => parent.appendChild(item));
+      }
+      /* Proposer de poser la question des que la meilleure reponse ne couvre
+         pas la moitie des mots demandes : « quel est le prix d'une livraison »
+         trouvait cinq articles dont aucun ne parle de prix, et le formulaire
+         restait cache. Afficher des reponses approchantes sans offrir de
+         demander, c'est renvoyer le visiteur chez lui. */
+      const ask = document.querySelector("[data-faq-ask]");
+      /* Seuil STRICT : il faut avoir trouve chaque mot demande. Un seuil a la
+         moitie laissait passer « quel est le prix d'une livraison » - le mot
+         « livraison » suffisait, le site affichait trois reponses sur les
+         livreurs, aucune sur les prix, et ne proposait pas de demander. Mieux
+         vaut offrir la question une fois de trop que renvoyer le visiteur
+         avec une reponse a cote. */
+      const approximatif = mots.length > 0 && meilleurScore < mots.length;
+      if (ask) ask.hidden = !(mots.length > 0 && (visibleCount === 0 || approximatif));
+      const repris = document.querySelector("[data-faq-ask-question]");
+      if (repris && ask && !ask.hidden && !repris.value.trim()) repris.value = faqSearch.value.trim();
       if (empty) empty.hidden = visibleCount !== 0;
     };
+    /* « Posez votre question » : la question part dans RIDER CONSOLE.
+
+       Elle emprunte le point d'entree des demandes du site, avec le type
+       SUPPORT : elle apparait donc dans la meme liste suivie, avec un statut
+       et une notification, au lieu d'atterrir dans une boite mail que
+       personne ne releve.
+
+       Le nom et le numero sont demandes parce que le serveur les exige, et il
+       les exige pour une bonne raison : une question a laquelle on ne peut pas
+       repondre n'a aucune valeur pour l'equipe qui la recoit.
+
+       Si l'envoi n'aboutit pas - service indisponible, reseau coupe, API pas
+       encore deployee - la page ne laisse PAS le visiteur dans le vide : elle
+       propose la meme question prete a envoyer par e-mail. */
+    const askForm = document.querySelector("[data-faq-ask]");
+    if (askForm) {
+      const champQuestion = askForm.querySelector("[data-faq-ask-question]");
+      const etat = askForm.querySelector("[data-faq-ask-status]");
+      const envoi = askForm.querySelector('[type="submit"]');
+      const adresse = config.supportEmail || "support@rider.ci";
+      const point = config.apiEndpoints?.supportQuestion || config.leadsEndpoint;
+      const valeur = nom => (askForm.querySelector(`[name="${nom}"]`)?.value || "").trim();
+      const texteComplet = () => {
+        const contact = [valeur("name"), valeur("phone"), valeur("email")].filter(Boolean).join(" · ");
+        return contact ? `${valeur("message")}
+
+Pour me répondre : ${contact}` : valeur("message");
+      };
+      const dire = (message, kind) => {
+        if (!etat) return;
+        etat.textContent = message;
+        etat.dataset.state = kind || "";
+      };
+      const replier = () => {
+        const sujet = encodeURIComponent("Question depuis le site RIDER");
+        const corps = encodeURIComponent(texteComplet());
+        dire(`L’envoi en ligne n’a pas abouti. Écrivez-nous à ${adresse} — votre question est prête, `
+          + "le bouton « Copier la question » la met dans le presse-papiers.", "error");
+        window.open(`mailto:${adresse}?subject=${sujet}&body=${corps}`, "_blank");
+      };
+
+      askForm.addEventListener("submit", async event => {
+        event.preventDefault();
+        if (valeur("message").length < 10) {
+          dire("Écrivez votre question en quelques mots de plus.", "error");
+          champQuestion?.focus();
+          return;
+        }
+        if (!askForm.checkValidity()) { askForm.reportValidity(); return; }
+        const params = new URLSearchParams();
+        params.set("kind", "SUPPORT");
+        ["name", "phone", "email", "message", "consent", "website"].forEach(nom => {
+          params.set(nom, valeur(nom));
+        });
+        const libelle = envoi ? envoi.textContent : "";
+        if (envoi) { envoi.disabled = true; envoi.textContent = "Envoi…"; }
+        dire("Envoi de votre question…", "pending");
+        try {
+          const reponse = await fetch(point, { method: "POST", body: params });
+          let corps = {};
+          try { corps = await reponse.json(); } catch (_) { corps = {}; }
+          if (reponse.status === 201 || (reponse.ok && corps.ok)) {
+            dire(`Question reçue${corps.reference ? ` (référence ${corps.reference})` : ""}. `
+              + "L’équipe RIDER vous répond.", "success");
+            askForm.reset();
+          } else if (reponse.status === 429) {
+            dire("Trop de demandes envoyées depuis votre connexion. Réessayez dans quelques minutes.", "error");
+          } else if (reponse.status === 422 && corps.message) {
+            dire(corps.message, "error");
+          } else {
+            replier();
+          }
+        } catch (_) {
+          replier();
+        } finally {
+          if (envoi) { envoi.disabled = false; envoi.textContent = libelle; }
+        }
+      });
+
+      askForm.querySelector("[data-faq-ask-copy]")?.addEventListener("click", async () => {
+        if (!valeur("message")) { champQuestion?.focus(); return; }
+        try {
+          await navigator.clipboard.writeText(texteComplet());
+          dire(`Question copiée. Collez-la dans un message à ${adresse}.`, "success");
+        } catch (_) {
+          champQuestion?.select();
+          dire("Copie impossible sur cet appareil : la question est sélectionnée, copiez-la à la main.", "error");
+        }
+      });
+    }
+
     faqSearch.addEventListener("input", updateFaq);
     filterButtons.forEach(button => button.addEventListener("click", () => {
       selectedCategory = button.dataset.faqFilter;
@@ -283,7 +696,7 @@
       <span class="download-pop-tab" aria-hidden="true">RIDER</span>
       <button class="download-pop-close" type="button" aria-label="Fermer la fenêtre de téléchargement"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg></button>
       <p class="download-pop-title" id="download-pop-text">On te livre quoi aujourd’hui ?</p>
-      <a class="download-pop-promo-link" href="${downloadsUrl}" aria-label="Télécharger l’application RIDER"><img class="download-pop-promo" src="assets/promo-livraison.png" alt="RIDER — on te livre quoi aujourd’hui ?" loading="lazy"/></a>
+      <a class="download-pop-promo-link" href="${downloadsUrl}" aria-label="Télécharger l’application RIDER"><img class="download-pop-promo" src="assets/promo-livraison.webp" alt="RIDER — on te livre quoi aujourd’hui ?" loading="lazy"/></a>
       <a class="download-pop-cta" href="${downloadsUrl}">Télécharger l’app RIDER</a>
       <p class="download-pop-note">Android · version pilote</p>`;
     document.body.appendChild(pop);
