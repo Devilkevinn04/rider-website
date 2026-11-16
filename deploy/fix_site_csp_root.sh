@@ -91,7 +91,16 @@ systemctl reload nginx
 echo "   nginx recharge"
 
 echo "== Verification (a l'origine, sans Cloudflare)"
-entete=$(curl -sI --resolve www.rider.ci:443:127.0.0.1 https://www.rider.ci/ | grep -i "content-security-policy" || true)
+# UN RECHARGEMENT NGINX EST ASYNCHRONE : les anciens workers finissent de
+# servir pendant quelques instants. Interroger l'en-tete immediatement renvoie
+# l'ANCIENNE reponse - c'est ce qui a fait restaurer un vhost pourtant correct
+# le 16/11/2026. On attend donc que le nouvel en-tete apparaisse, 15 s au plus.
+entete=""
+for _ in $(seq 1 10); do
+  entete=$(curl -sI --resolve www.rider.ci:443:127.0.0.1 https://www.rider.ci/ | grep -i "content-security-policy" || true)
+  case "$entete" in *"connect-src 'self' https://api.rider.ci"*) break ;; esac
+  sleep 1.5
+done
 echo "   $entete" | sed 's/.*\(connect-src[^;]*\).*/   connect-src trouve : \1/'
 echo "$entete" | grep -q "connect-src 'self' https://api.rider.ci" \
   || { cp -a "$BK" "$VHOST"; nginx -t && systemctl reload nginx; stop "connect-src absent de l'en-tete servi : vhost restaure."; }
