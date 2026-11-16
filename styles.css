@@ -766,3 +766,19 @@ fieldset:disabled input, fieldset:disabled select, fieldset:disabled textarea { 
 .coming-links { display: flex; flex-wrap: wrap; gap: 12px; margin-top: 14px; }
 .legal-content h2 { margin-top: 28px; }
 .legal-content ul { padding-left: 1.2rem; }
+
+/* OFFRES D'EMPLOI (onglet Jobs, 16/11/2026). Une offre se lit en entier :
+   pas de repli accordeon, qui oblige a cliquer pour savoir si le poste
+   interesse. La liste reste courte par nature. */
+.jobs-list { display: grid; gap: 18px; }
+.jobs-empty { padding: 28px; border: 1px dashed var(--line); border-radius: var(--radius); background: var(--wash); color: var(--muted); text-align: center; margin: 0; }
+.job-card { padding: clamp(20px, 3vw, 32px); border: 1px solid var(--line); border-radius: var(--radius); background: white; }
+.job-card h3 { margin: 0 0 .6rem; font-size: clamp(1.25rem, 2.4vw, 1.6rem); }
+.job-meta { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 1rem; }
+.job-body h4 { margin: 1.2rem 0 .4rem; font-size: 1rem; color: var(--green-dark); }
+.job-body p { margin: 0 0 .6rem; color: var(--muted); }
+.job-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 14px; margin-top: 1.4rem; padding-top: 1.2rem; border-top: 1px solid var(--line); }
+.job-ref { font-size: .85rem; color: var(--muted); letter-spacing: .02em; }
+/* Poste choisi : rappele en tete du formulaire, sinon le candidat ne sait
+   plus a quoi il postule une fois arrive en bas de page. */
+.job-chosen { margin: 0 0 1rem; padding: .7rem 1rem; border-radius: 14px; background: var(--mint); color: var(--green-dark); font-weight: 650; }

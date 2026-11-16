@@ -20,14 +20,21 @@ window.RIDER_CONFIG = Object.freeze({
     fleetLead: "https://api.rider.ci/api/v1/public/website-leads",
     organizerLead: "https://api.rider.ci/api/v1/public/website-leads",
     supportQuestion: "https://api.rider.ci/api/v1/public/website-leads",
-    ticketEvents: "https://api.rider.ci/api/v1/public/tickets/events"
+    ticketEvents: "https://api.rider.ci/api/v1/public/tickets/events",
+    /* Bannieres et offres d'emploi : pilotees depuis RIDER CONSOLE
+       (16/11/2026). Les bannieres plus bas dans ce fichier ne servent plus
+       que de SECOURS, si l'API est injoignable. */
+    siteBanners: "https://api.rider.ci/api/v1/public/site/banners",
+    jobOffers: "https://api.rider.ci/api/v1/public/site/jobs",
+    jobApplication: "https://api.rider.ci/api/v1/public/website-leads"
   }),
   apiContractsConfirmed: Object.freeze({
     courierSignup: true,
     merchantLead: true,
     fleetLead: true,
     organizerLead: true,
-    supportQuestion: true
+    supportQuestion: true,
+    jobApplication: true
   }),
   /* BANNIERES DEFILANTES (15/11/2026). Liste vide = aucune banniere affichee,
      la section disparait entierement : jamais un cadre vide sur la page.

@@ -10,7 +10,7 @@
   const menuGroups = [
     { title: "Découvrir", links: [["Aperçu RIDER", "index.html#parcours", "home"], ["Avantages livreur", "avantages.html", "couriers"], ["Assistance et FAQ", "faq.html", "support"]] },
     { title: "Services", links: [["Télécharger RIDER", "applications.html", "apps"], ["RIDER TICKETS", "rider-tickets.html", "tickets"], ["Organisateurs d’événements", "organisateurs.html", "organizers"]] },
-    { title: "Rejoindre RIDER", links: [["Devenir RIDER", "livreurs.html", "couriers"], ["Ajouter un restaurant ou un magasin", "commerces.html", "merchants"], ["Partenaires de flotte", "flottes.html", "fleets"]] }
+    { title: "Rejoindre RIDER", links: [["Devenir RIDER", "livreurs.html", "couriers"], ["Ajouter un restaurant ou un magasin", "commerces.html", "merchants"], ["Partenaires de flotte", "flottes.html", "fleets"], ["RIDER recrute", "jobs.html", "jobs"]] }
   ];
 
   const header = document.querySelector("[data-site-header]");
@@ -73,7 +73,7 @@
             <p>${config.tagline || "La ville est notre terrain."}</p>
             <p class="footer-market">${config.market || "Abidjan, Côte d’Ivoire"}</p>
           </div>
-          <div><h2>Découvrir</h2><a href="livreurs.html">Devenir RIDER</a><a href="avantages.html">Avantages livreur</a><a href="commerces.html">Ajouter un restaurant ou un magasin</a><a href="flottes.html">Partenaires de flotte</a></div>
+          <div><h2>Découvrir</h2><a href="livreurs.html">Devenir RIDER</a><a href="avantages.html">Avantages livreur</a><a href="commerces.html">Ajouter un restaurant ou un magasin</a><a href="flottes.html">Partenaires de flotte</a><a href="jobs.html">RIDER recrute</a></div>
           <div><h2>Services</h2><a href="applications.html">Télécharger l’application</a><a href="rider-tickets.html">RIDER TICKETS</a><a href="organisateurs.html">Organisateurs d’événements</a></div>
           <div class="footer-contacts"><h2>Contact et informations</h2><a href="${config.contactPhoneHref || "tel:0586395757"}">${icons.phone}<span>${config.contactPhone || "0586395757"}</span></a><a href="mailto:${config.contactEmail || "contact@rider.ci"}">${icons.mail}<span>${config.contactEmail || "contact@rider.ci"}</span></a><a href="mailto:${config.supportEmail || "support@rider.ci"}">${icons.mail}<span>Assistance RIDER</span></a><a href="faq.html">Questions fréquentes</a><a href="conditions.html">Conditions générales</a><a href="confidentialite.html">Confidentialité</a><a href="suppression-compte.html">Supprimer son compte</a></div>
         </div>
@@ -140,8 +140,9 @@
      3. AUCUN SAUT DE MISE EN PAGE. Le cadre garde sa hauteur des le depart,
         les visuels ne poussent pas le contenu en arrivant. */
   const banniereHote = document.querySelector("[data-rider-banners]");
-  if (banniereHote) {
-    const annonces = Array.isArray(config.banners) ? config.banners.filter(b => b && b.image && b.alt) : [];
+  const rendreBannieres = (liste) => {
+    if (!banniereHote) return;
+    const annonces = Array.isArray(liste) ? liste.filter(b => b && b.image && b.alt) : [];
     if (!annonces.length) {
       banniereHote.remove();
     } else {
@@ -167,12 +168,30 @@
         lien.setAttribute("aria-roledescription", "annonce");
         lien.setAttribute("aria-label", `${i + 1} sur ${annonces.length}`);
         if (i !== 0) lien.setAttribute("aria-hidden", "true");
-        lien.innerHTML = `
-          <img src="${a.image}" alt="${a.alt}" loading="lazy" decoding="async"/>
-          <div class="banner-text">
-            ${a.title ? `<strong>${a.title}</strong>` : ""}
-            ${a.text ? `<span>${a.text}</span>` : ""}
-          </div>`;
+        // CONSTRUIT NOEUD PAR NOEUD, jamais en innerHTML. Depuis le
+        // 16/11/2026 ces textes viennent de RIDER CONSOLE via l'API : les
+        // interpoler dans du HTML ferait de chaque titre de banniere un point
+        // d'injection sur la page d'accueil. textContent ecrit du texte, et
+        // rien d'autre, quoi qu'il contienne.
+        const visuel = document.createElement("img");
+        visuel.src = a.image;
+        visuel.alt = a.alt;
+        visuel.loading = "lazy";
+        visuel.decoding = "async";
+        lien.appendChild(visuel);
+        const bloc = document.createElement("div");
+        bloc.className = "banner-text";
+        if (a.title) {
+          const titre = document.createElement("strong");
+          titre.textContent = a.title;
+          bloc.appendChild(titre);
+        }
+        if (a.text) {
+          const texte = document.createElement("span");
+          texte.textContent = a.text;
+          bloc.appendChild(texte);
+        }
+        lien.appendChild(bloc);
         piste.appendChild(lien);
         if (puces) {
           const puce = document.createElement("button");
@@ -212,6 +231,186 @@
       montrer(0);
       relancer();
     }
+  };
+
+  /* BANNIERES : LA BASE D'ABORD, LE FICHIER EN SECOURS (16/11/2026).
+
+     Elles sont desormais pilotees depuis RIDER CONSOLE. Trois precautions :
+
+     1. LA SECTION EST SOUS LA LIGNE DE FLOTTAISON. On attend donc la reponse
+        AVANT de dessiner, plutot que de dessiner deux fois : un carrousel qui
+        se reconstruit sous les yeux du visiteur est pire qu'un carrousel qui
+        arrive 200 ms plus tard.
+     2. UN DELAI COURT, puis on se rabat sur la liste du fichier. Le site ne
+        doit jamais dependre de la disponibilite de l'API pour s'afficher.
+     3. LES ADRESSES D'IMAGES SONT RELATIVES A L'API, pas au site : elles sont
+        resolues contre l'origine du point d'entree. */
+  const chargerBannieres = async () => {
+    if (!banniereHote) return;
+    const point = config.apiEndpoints?.siteBanners;
+    if (!point) { rendreBannieres(config.banners); return; }
+    try {
+      const abandon = new AbortController();
+      const minuteur = setTimeout(() => abandon.abort(), 2500);
+      const reponse = await fetch(point, { signal: abandon.signal });
+      clearTimeout(minuteur);
+      if (!reponse.ok) throw new Error(String(reponse.status));
+      const corps = await reponse.json();
+      const liste = Array.isArray(corps.banners) ? corps.banners : [];
+      // Reponse vide = decision editoriale (aucune banniere en ligne), pas une
+      // panne : on n'affiche pas les anciennes bannieres du fichier a la place.
+      rendreBannieres(liste.map(b => ({
+        image: new URL(b.image, point).href,
+        alt: b.alt,
+        title: b.title,
+        text: b.text,
+        href: b.href || ""
+      })));
+    } catch (_) {
+      rendreBannieres(config.banners);
+    }
+  };
+  chargerBannieres();
+
+  /* OFFRES D'EMPLOI RIDER (onglet Jobs, 16/11/2026).
+
+     Les offres sont redigees dans RIDER CONSOLE ; cette page les lit. Quatre
+     regles tenues ici :
+
+     1. TOUT EST ECRIT EN textContent. Le texte vient d'une API : l'injecter
+        en HTML ferait de chaque intitule de poste un point d'injection.
+     2. AUCUNE OFFRE N'EST UN ETAT NORMAL, pas une panne : on le dit, avec un
+        contact. Un cadre vide laisserait croire a un bug.
+     3. L'API INJOIGNABLE SE DIT AUTREMENT, avec une adresse ou ecrire. Les
+        deux cas ne se confondent pas : l'un est une decision, l'autre un
+        incident.
+     4. POSTULER PRE-REMPLIT LA REFERENCE et amene au formulaire. Sans elle,
+        l'equipe recoit des candidatures sans savoir a quel poste. */
+  const jobsHote = document.querySelector("[data-rider-jobs]");
+  if (jobsHote) {
+    const champRef = document.querySelector("[data-job-ref]");
+    const posteChoisi = document.querySelector("[data-job-chosen]");
+    const formulaire = document.querySelector('[data-rider-form="jobApplication"]');
+
+    const choisir = (offre) => {
+      if (champRef) champRef.value = offre.reference;
+      if (posteChoisi) {
+        posteChoisi.textContent = `${offre.title} — ${offre.reference}`;
+        posteChoisi.hidden = false;
+      }
+      formulaire?.scrollIntoView({ behavior: "smooth", block: "start" });
+      formulaire?.querySelector("input, textarea, select")?.focus({ preventScroll: true });
+    };
+
+    const paragraphes = (parent, texte) => {
+      String(texte || "").split(/\n+/).map(t => t.trim()).filter(Boolean).forEach(t => {
+        const p = document.createElement("p");
+        p.textContent = t;
+        parent.appendChild(p);
+      });
+    };
+
+    const message = (texte, lien) => {
+      jobsHote.replaceChildren();
+      const bloc = document.createElement("p");
+      bloc.className = "jobs-empty";
+      bloc.textContent = texte;
+      if (lien) {
+        bloc.appendChild(document.createTextNode(" "));
+        const a = document.createElement("a");
+        a.href = `mailto:${lien}`;
+        a.textContent = lien;
+        bloc.appendChild(a);
+      }
+      jobsHote.appendChild(bloc);
+    };
+
+    const rendreOffres = (offres) => {
+      jobsHote.replaceChildren();
+      offres.forEach(o => {
+        const carte = document.createElement("article");
+        carte.className = "job-card";
+        carte.id = `offre-${o.reference}`;
+
+        const titre = document.createElement("h3");
+        titre.textContent = o.title;
+        carte.appendChild(titre);
+
+        const meta = document.createElement("div");
+        meta.className = "job-meta";
+        [o.contract_label, o.location, o.department_label, o.salary_text]
+          .filter(Boolean)
+          .forEach(v => {
+            const puce = document.createElement("span");
+            puce.className = "pill";
+            puce.textContent = v;
+            meta.appendChild(puce);
+          });
+        carte.appendChild(meta);
+
+        const corps = document.createElement("div");
+        corps.className = "job-body";
+        paragraphes(corps, o.description);
+        if (o.profile) {
+          const h = document.createElement("h4");
+          h.textContent = "Profil recherché";
+          corps.appendChild(h);
+          paragraphes(corps, o.profile);
+        }
+        if (o.conditions) {
+          const h = document.createElement("h4");
+          h.textContent = "Ce que RIDER propose";
+          corps.appendChild(h);
+          paragraphes(corps, o.conditions);
+        }
+        carte.appendChild(corps);
+
+        const pied = document.createElement("div");
+        pied.className = "job-actions";
+        const bouton = document.createElement("button");
+        bouton.type = "button";
+        bouton.className = "button";
+        bouton.textContent = "Postuler à cette offre";
+        bouton.addEventListener("click", () => choisir(o));
+        pied.appendChild(bouton);
+        const ref = document.createElement("span");
+        ref.className = "job-ref";
+        ref.textContent = `Référence ${o.reference}`;
+        pied.appendChild(ref);
+        carte.appendChild(pied);
+
+        jobsHote.appendChild(carte);
+      });
+
+      // Lien direct vers une offre (partage WhatsApp) : on la pre-selectionne.
+      const demandee = new URLSearchParams(window.location.search).get("ref");
+      const cible = demandee && offres.find(o => o.reference === demandee.toUpperCase());
+      if (cible) {
+        document.getElementById(`offre-${cible.reference}`)?.scrollIntoView({ block: "start" });
+        choisir(cible);
+      }
+    };
+
+    (async () => {
+      const point = config.apiEndpoints?.jobOffers;
+      if (!point) { message("Les offres ne sont pas disponibles pour le moment. Écrivez à", config.contactEmail || "contact@rider.ci"); return; }
+      try {
+        const abandon = new AbortController();
+        const minuteur = setTimeout(() => abandon.abort(), 5000);
+        const reponse = await fetch(point, { signal: abandon.signal });
+        clearTimeout(minuteur);
+        if (!reponse.ok) throw new Error(String(reponse.status));
+        const corps = await reponse.json();
+        const offres = Array.isArray(corps.offers) ? corps.offers : [];
+        if (!offres.length) {
+          message("Aucun poste n’est ouvert en ce moment. Vous pouvez envoyer une candidature spontanée à", config.contactEmail || "contact@rider.ci");
+          return;
+        }
+        rendreOffres(offres);
+      } catch (_) {
+        message("La liste des offres est momentanément indisponible. Écrivez à", config.contactEmail || "contact@rider.ci");
+      }
+    })();
   }
 
   /* LOGOS DES PARTENAIRES (page RIDER EATS). Meme regle : aucun logo
@@ -615,9 +814,12 @@ Pour me répondre : ${contact}` : valeur("message");
 
   /* Formulaires de demande (26/10/2026) : envoyés au point de réception RIDER, champ « kind » selon le parcours.
      Requête simple (URLSearchParams) : aucun en-tête personnalisé, aucune donnée gardée dans le navigateur. */
-  const formKinds = { courierSignup: "COURIER", merchantLead: "MERCHANT", fleetLead: "FLEET", organizerLead: "ORGANIZER" };
+  const formKinds = { courierSignup: "COURIER", merchantLead: "MERCHANT", fleetLead: "FLEET", organizerLead: "ORGANIZER",
+    jobApplication: "JOB" };
+  // job_ref : reference de l'offre postulee. Le serveur ne la garde que pour
+  // une candidature (kind = JOB), jamais pour les autres demandes.
   const leadFields = ["name", "business", "email", "phone", "city", "neighborhood", "merchant_type", "fleet_size",
-    "event_types", "message", "consent", "website"];
+    "event_types", "job_ref", "message", "consent", "website"];
   document.querySelectorAll("[data-rider-form]").forEach(form => {
     const key = form.dataset.riderForm;
     const endpoint = config.apiEndpoints?.[key] || config.leadsEndpoint;
