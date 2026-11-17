@@ -49,7 +49,7 @@ done
 # APK servis par le site (empreintes mises a jour le 11/11/2026) : noms STABLES reellement
 # proposes au telechargement. La garde visait encore les APK pilotes retires du site,
 # ce qui bloquait tout deploiement.
-for apk in rider-bike.apk:48efca25f072456a660f037805784c63963708691d58acb026a85e44d1a90486 rider-client.apk:b2d92f47d3a38cd5070c723950975c78c6ccc5f1de7eb9cb1704cea41e7a9cd8; do
+for apk in rider-bike.apk:44d7de6e54412395d15054ede2c5785ea22adb067700d52bfdc989ed2099759c rider-client.apk:dda03a215be68784b9c6a5777a68430eab6879d9ca3172a5417c8b2f07831e00; do
   f=${apk%%:*}; want=${apk##*:}
   [[ -s $SRC/apk/$f ]] || stop "apk/$f absent du dossier du site."
   [[ $(sha256sum "$SRC/apk/$f" | cut -c1-64) == "$want" ]] || stop "apk/$f : empreinte differente de celle affichee."
