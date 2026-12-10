@@ -1,1 +1,28 @@
+# Systèmes de fichiers
+.DS_Store
+
+# Dépôts et projets hors site (ne sortent jamais du dossier local)
+application/
+.git/
+.gitattributes
+
+# Binaires APK (déjà exclus du déploiement, trop lourds pour Git)
 apk/
+
+# Sauvegardes de travail
+*.bak*
+*~
+*.save
+*.orig
+
+# Archives de travail
+*.rar
+*.rar-*
+
+# Python (scripts de déploiement)
+__pycache__/
+*.pyc
+.venv/
+
+# Dépendances JavaScript
+node_modules/

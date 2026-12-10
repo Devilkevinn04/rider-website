@@ -4,74 +4,101 @@
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
   <meta name="theme-color" content="#087443" />
-  <meta name="description" content="Devenez livreur RIDER à Abidjan : inscription dans l’application RIDER BIKE (Android, version pilote) ou demande de rappel." />
+  <meta name="description" content="Devenez livreur RIDER à Abidjan : inscription dans l’application RIDER BIKE (Android) ou demande de rappel." />
   <title>Devenir livreur à Abidjan — RIDER</title>
-  <link rel="preload" as="image" href="assets/abidjan-courier-hero.webp" />
-  <link rel="stylesheet" href="styles.css?v=d77e9517db" />
-  <script src="site-config.js?v=081caa900e" defer></script><script src="app.js?v=8d26bee147" defer></script>
-<link rel="icon" href="favicon.svg" type="image/svg+xml"/><link rel="canonical" href="https://www.rider.ci/livreurs.html"/><meta property="og:type" content="website"/><meta property="og:site_name" content="RIDER"/><meta property="og:locale" content="fr_CI"/><meta property="og:title" content="Devenir livreur à Abidjan — RIDER"/><meta property="og:description" content="Devenez livreur RIDER à Abidjan : inscription dans l’application RIDER BIKE (Android, version pilote) ou demande de rappel."/><meta property="og:url" content="https://www.rider.ci/livreurs.html"/><meta property="og:image" content="https://www.rider.ci/assets/abidjan-courier-hero.png"/><meta name="twitter:card" content="summary_large_image"/><script type="application/ld+json">{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Accueil","item":"https://www.rider.ci/"},{"@type":"ListItem","position":2,"name":"Devenir livreur à Abidjan"}]}</script></head>
+  <link rel="preload" as="image" href="assets/images/abidjan-courier-hero.webp" />
+  <link rel="stylesheet" href="assets/css/styles.css?v=4c5336a73a" />
+  <script src="assets/js/site-config.js?v=c20b334814" defer></script><script src="assets/js/app.js?v=68741f7ae7" defer></script>
+<link rel="icon" href="favicon.svg" type="image/svg+xml"/><link rel="canonical" href="https://www.rider.ci/livreurs.html"/><meta property="og:type" content="website"/><meta property="og:site_name" content="RIDER"/><meta property="og:locale" content="fr_CI"/><meta property="og:title" content="Devenir livreur à Abidjan — RIDER"/><meta property="og:description" content="Devenez livreur RIDER à Abidjan : inscription dans l’application RIDER BIKE (Android) ou demande de rappel."/><meta property="og:url" content="https://www.rider.ci/livreurs.html"/><meta property="og:image" content="https://www.rider.ci/assets/images/abidjan-courier-hero.png"/><meta name="twitter:card" content="summary_large_image"/><script type="application/ld+json">{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Accueil","item":"https://www.rider.ci/"},{"@type":"ListItem","position":2,"name":"Devenir livreur à Abidjan"}]}</script>
+<link rel="manifest" href="/manifest.json" />
+<meta name="application-name" content="RIDER" />
+<meta name="mobile-web-app-capable" content="yes" />
+<meta name="apple-mobile-web-app-capable" content="yes" />
+<meta name="apple-mobile-web-app-status-bar-style" content="default" />
+<meta name="apple-mobile-web-app-title" content="RIDER" />
+<link rel="apple-touch-icon" href="/assets/icons/apple-touch-icon.png" />
+<link rel="mask-icon" href="/favicon.svg" color="#087443" />
+</head>
 <body data-page="couriers">
   <a class="skip-link" href="#main">Passer au contenu</a><div data-site-header></div>
   <main id="main">
     <section class="courier-hero">
-      <img class="hero-image" src="assets/abidjan-courier-hero.webp" alt="Livreur à vélo dans une rue arborée d’Abidjan" fetchpriority="high" />
-      <div class="wrap courier-hero-grid">
+      <img class="hero-image" src="assets/images/abidjan-courier-hero.webp" alt="Livreur à vélo dans une rue arborée d’Abidjan" fetchpriority="high" />
+      <div class="wrap courier-hero-grid hero-solo">
         <div class="courier-hero-copy"><span class="eyebrow">RIDER · Abidjan, Côte d’Ivoire</span>
-          <h1><span>Devenir partenaire</span><span>livreur et livrer</span><span>selon vos</span><span>conditions</span></h1>
+          <h1>Devenez livreur RIDER à votre rythme.</h1>
           <p class="lead">Choisissez quand vous souhaitez livrer et avancez à votre rythme. L’inscription complète se fait dans l’application RIDER BIKE.</p>
-          <p class="hero-note"><a href="https://www.rider.ci/apk/rider-bike-pilote-1.0.12-14-120f0fd.apk" download>Télécharger RIDER BIKE (Android, version pilote)</a></p>
+          <p class="hero-note"><a href="https://www.rider.ci/apk/rider-bike.apk" download>Télécharger RIDER BIKE (Android)</a></p>
+          <div class="hero-actions"><a class="button" href="#inscription">Demander un rappel</a><a class="button button-secondary" href="inscription.html#etapes">Voir les 5 étapes détaillées</a></div>
         </div>
-        <form class="quick-signup request-form" data-rider-form="courierSignup" id="inscription">
-          <span class="eyebrow">Parcours livreur</span><h2>Être recontacté par RIDER</h2>
-          <p class="form-notice">Laissez vos coordonnées : l’équipe RIDER vous rappelle pour vous accompagner dans l’inscription.</p>
-          <fieldset aria-describedby="courier-form-status"><legend class="visually-hidden">Coordonnées du candidat</legend>
-            <div class="field"><label for="quick-name">Nom complet</label><input id="quick-name" name="name" autocomplete="name" required minlength="2"  maxlength="70" pattern="[A-Za-zÀ-ÖØ-öø-ÿ' -]{2,70}" title="Lettres uniquement, 70 caracteres maximum"/></div>
-            <div class="field"><label for="quick-email">Adresse e-mail</label><input id="quick-email" name="email" type="email" autocomplete="email" required /></div>
-            <div class="field"><label for="quick-phone">Numéro de téléphone</label><div class="phone-field"><span class="phone-country" aria-label="Côte d’Ivoire, indicatif plus 225"><svg class="ci-flag" viewBox="0 0 24 16" aria-hidden="true"><path fill="#f77f00" d="M0 0h8v16H0z"/><path fill="#fff" d="M8 0h8v16H8z"/><path fill="#009e60" d="M16 0h8v16h-8z"/></svg><span>+225</span></span><input id="quick-phone" name="phone" type="tel" autocomplete="tel-national" required aria-describedby="quick-phone-hint"  inputmode="numeric" maxlength="10" pattern="[0-9]{10}" title="10 chiffres (ex. 07 00 00 00 00)"/></div><span class="field-hint" id="quick-phone-hint">Indicatif de la Côte d’Ivoire présélectionné.</span></div>
-            <div class="field"><label for="quick-neighborhood">Commune</label><select id="quick-neighborhood" name="neighborhood" required aria-describedby="neighborhood-hint"><option value="">Choisir une commune</option><option>Abobo</option><option>Adjamé</option><option>Attécoubé</option><option>Cocody</option><option>Koumassi</option><option>Marcory</option><option>Plateau</option><option>Port-Bouët</option><option>Treichville</option><option>Yopougon</option><option>Bingerville</option><option>Songon</option><option>Anyama</option></select><span class="field-hint" id="neighborhood-hint">Commune d’Abidjan où vous souhaitez livrer.</span></div><input type="hidden" name="city" value="Abidjan" />
-            <label class="consent-field" for="quick-consent"><input id="quick-consent" type="checkbox" name="consent" value="yes" required/><span>J’accepte que RIDER utilise ces informations pour me recontacter, selon la <a href="confidentialite.html">politique de confidentialité</a>.</span></label><div class="hp-field" aria-hidden="true"><label for="quick-website">Ne pas remplir</label><input id="quick-website" name="website" type="text" tabindex="-1" autocomplete="off"/></div>
-          </fieldset>
-          <button class="button button-wide" type="submit">Envoyer ma demande</button>
-          <p class="form-status" id="courier-form-status" data-form-status role="status" aria-live="polite"></p>
-          <p class="app-hint">L’inscription complète (vérification d’identité, véhicule) se fait dans <a href="https://www.rider.ci/apk/rider-bike-pilote-1.0.12-14-120f0fd.apk" download>RIDER BIKE</a>.</p>
-          <p class="quick-login">Déjà inscrit&nbsp;? <a href="connexion.html">Se connecter</a></p>
-        </form>
+        
       </div>
     </section>
 
     <section class="section benefits-section" aria-labelledby="benefits-title">
-      <div class="wrap"><div class="section-heading"><span class="eyebrow">Le parcours RIDER</span><h2 id="benefits-title">Des repères pour avancer.</h2><p class="lead">Ce que propose l’application RIDER BIKE pendant la phase pilote.</p></div>
+      <div class="wrap"><div class="section-heading"><span class="eyebrow">Le parcours RIDER</span><h2 id="benefits-title">Des repères pour avancer.</h2><p class="lead">Ce que propose l’application RIDER BIKE.</p></div>
         <div class="benefit-grid">
-          <article class="benefit-card"><img src="assets/benefit-wallet.png" alt="" width="118" height="115" loading="lazy"/><h3>Revenus justes et versements rapides</h3><p>Vos gains et votre portefeuille sont visibles dans l’application, course par course.</p></article>
-          <article class="benefit-card"><img src="assets/benefit-calendar.png" alt="" width="118" height="115" loading="lazy"/><h3>Horaires flexibles</h3><p>Vous vous mettez en ligne quand vous le souhaitez, à trottinette, à vélo, à vélo électrique ou à moto.</p></article>
-          <article class="benefit-card"><img src="assets/benefit-rewards.png" alt="" width="118" height="115" loading="lazy"/><h3>Gagner plus quand c’est chargé</h3><p>Les objectifs RIDER récompensent les livreurs actifs : ils sont affichés dans l’application.</p></article>
-          <article class="benefit-card"><img src="assets/benefit-support.png" alt="" width="118" height="115" loading="lazy"/><h3>Assistance</h3><p>Une assistance dans l’application, par téléphone et WhatsApp au 0586395757.</p></article>
+          <article class="benefit-card"><img src="assets/images/benefit-wallet.png" alt="" width="118" height="115" loading="lazy"/><h3>Revenus justes et versements rapides</h3><p>Vos gains et votre portefeuille sont visibles dans l’application, course par course.</p></article>
+          <article class="benefit-card"><img src="assets/images/benefit-calendar.png" alt="" width="118" height="115" loading="lazy"/><h3>Horaires flexibles</h3><p>Vous vous mettez en ligne quand vous le souhaitez, à trottinette, à vélo, à vélo électrique ou à moto.</p></article>
+          <article class="benefit-card"><img src="assets/images/benefit-rewards.png" alt="" width="118" height="115" loading="lazy"/><h3>Gagner plus quand c’est chargé</h3><p>Les objectifs RIDER récompensent les livreurs actifs : ils sont affichés dans l’application.</p></article>
+          <article class="benefit-card"><img src="assets/images/benefit-support.png" alt="" width="118" height="115" loading="lazy"/><h3>Assistance</h3><p>Une assistance dans l’application, par téléphone et WhatsApp au 0586395757.</p></article>
         </div>
       </div>
     </section>
 
     <section class="section section-dark courier-steps" aria-labelledby="steps-title">
-      <div class="wrap"><div class="section-heading"><span class="eyebrow">Les prochaines étapes</span><h2 id="steps-title">Un parcours en quatre étapes.</h2><p class="lead">Tout se fait dans l’application RIDER BIKE.</p></div>
+      <div class="wrap"><div class="section-heading"><span class="eyebrow">Les prochaines étapes</span><h2 id="steps-title">Les quatre grandes étapes du parcours.</h2><p class="lead">Ces quatre moments résument le parcours. La page d’inscription détaille les cinq étapes à suivre dans RIDER BIKE.</p></div>
         <div class="courier-step-grid">
-          <article class="courier-step-card"><div class="courier-step-art"><img src="assets/step-smartphone.png" alt="Illustration d’un smartphone" width="170" height="188" loading="lazy"/></div><span class="step-number">01</span><h3>S’inscrire pour livrer</h3><p>Téléchargez RIDER BIKE et créez votre compte avec votre numéro de téléphone.</p><a class="button button-light" href="https://www.rider.ci/apk/rider-bike-pilote-1.0.12-14-120f0fd.apk" download>Télécharger RIDER BIKE <span aria-hidden="true">→</span></a></article>
-          <article class="courier-step-card"><div class="courier-step-art"><img src="assets/courier-step-documents.webp" alt="Illustration 3D de documents à vérifier" width="170" height="188" loading="lazy"/></div><span class="step-number">02</span><h3>Envoyer les documents requis</h3><p>Prenez votre photo dans l’application et ajoutez votre pièce d’identité : l’équipe RIDER vérifie votre dossier.</p></article>
-          <article class="courier-step-card"><div class="courier-step-art"><img src="assets/step-kit.png" alt="Illustration d’un sac de livraison RIDER" width="170" height="188" loading="lazy"/></div><span class="step-number">03</span><h3>Recevoir votre kit de livraison</h3><p>L’équipement RIDER est proposé dans l’application selon les disponibilités.</p></article>
-          <article class="courier-step-card"><div class="courier-step-art"><img src="assets/step-courier-reference.png" alt="Illustration d’un livreur avec son véhicule" width="170" height="188" loading="lazy"/></div><span class="step-number">04</span><h3>Commencer la livraison</h3><p>Une fois votre dossier validé, mettez-vous en ligne et recevez vos premières courses.</p><a class="button button-light" href="inscription.html">Voir les étapes <span aria-hidden="true">→</span></a></article>
+          <article class="courier-step-card"><div class="courier-step-art"><img src="assets/images/step-smartphone.png" alt="Illustration d’un smartphone" width="170" height="188" loading="lazy"/></div><span class="step-number">01</span><h3>S’inscrire pour livrer</h3><p>Téléchargez RIDER BIKE et créez votre compte avec votre numéro de téléphone.</p><a class="button button-light" href="https://www.rider.ci/apk/rider-bike.apk" download>Télécharger RIDER BIKE</a></article>
+          <article class="courier-step-card"><div class="courier-step-art"><img src="assets/images/courier-step-documents.webp" alt="Illustration 3D de documents à vérifier" width="170" height="188" loading="lazy"/></div><span class="step-number">02</span><h3>Envoyer les documents requis</h3><p>Prenez votre photo dans l’application et ajoutez votre pièce d’identité : l’équipe RIDER vérifie votre dossier.</p></article>
+          <article class="courier-step-card"><div class="courier-step-art"><img src="assets/images/step-kit.png" alt="Illustration d’un sac de livraison RIDER" width="170" height="188" loading="lazy"/></div><span class="step-number">03</span><h3>Recevoir votre kit de livraison</h3><p>L’équipement RIDER est proposé dans l’application selon les disponibilités.</p></article>
+          <article class="courier-step-card"><div class="courier-step-art"><img src="assets/images/step-courier-reference.png" alt="Illustration d’un livreur avec son véhicule" width="170" height="188" loading="lazy"/></div><span class="step-number">04</span><h3>Commencer la livraison</h3><p>Une fois votre dossier validé, mettez-vous en ligne et recevez vos premières courses.</p><a class="button button-light" href="inscription.html#etapes">Voir le détail des étapes</a></article>
         </div>
       </div>
     </section>
     <section class="section requirements-section" aria-labelledby="requirements-title">
       <div class="wrap"><div class="section-heading"><span class="eyebrow">Avant de démarrer</span><h2 id="requirements-title">Ce qu’il vous faut.</h2><p class="lead">Les éléments demandés par l’application RIDER BIKE.</p></div>
         <div class="requirements-grid">
-          <article class="requirement-card"><div class="requirement-art"><img src="assets/courier-requirement-id.webp" alt="Illustration de pièce d’identité" width="150" height="120" loading="lazy"/></div><h3>Pièce d’identité</h3><p>Une pièce d’identité en cours de validité, photographiée dans l’application.</p></article>
-          <article class="requirement-card"><div class="requirement-art"><img src="assets/courier-requirement-smartphone.webp" alt="Illustration de smartphone" width="150" height="120" loading="lazy"/></div><h3>Smartphone compatible</h3><p>Un téléphone Android 7 ou plus récent, avec données mobiles et GPS.</p></article>
-          <article class="requirement-card"><div class="requirement-art"><img src="assets/courier-requirement-vehicle.webp" alt="Illustration de véhicule autorisé" width="150" height="120" loading="lazy"/></div><h3>Véhicule autorisé</h3><p>Trottinette, vélo, vélo électrique ou moto, choisi lors de l’inscription.</p></article>
-          <article class="requirement-card"><div class="requirement-art"><img src="assets/courier-requirement-payment.webp" alt="Illustration d’un moyen de paiement" width="150" height="120" loading="lazy"/></div><h3>Moyen de paiement</h3><p>Un compte Mobile Money à votre nom pour vos opérations.</p></article>
+          <article class="requirement-card"><div class="requirement-art"><img src="assets/images/courier-requirement-id.webp" alt="Illustration de pièce d’identité" width="150" height="120" loading="lazy"/></div><h3>Pièce d’identité</h3><p>Une pièce d’identité en cours de validité, photographiée dans l’application.</p></article>
+          <article class="requirement-card"><div class="requirement-art"><img src="assets/images/courier-requirement-smartphone.webp" alt="Illustration de smartphone" width="150" height="120" loading="lazy"/></div><h3>Smartphone compatible</h3><p>Un téléphone Android 7 ou plus récent, avec données mobiles et GPS.</p></article>
+          <article class="requirement-card"><div class="requirement-art"><img src="assets/images/courier-requirement-vehicle.webp" alt="Illustration de véhicule autorisé" width="150" height="120" loading="lazy"/></div><h3>Véhicule autorisé</h3><p>Trottinette, vélo, vélo électrique ou moto, choisi lors de l’inscription.</p></article>
+          <article class="requirement-card"><div class="requirement-art"><img src="assets/images/courier-requirement-payment.webp" alt="Illustration d’un moyen de paiement" width="150" height="120" loading="lazy"/></div><h3>Moyen de paiement</h3><p>Un compte Mobile Money à votre nom pour vos opérations.</p></article>
         </div>
         <p class="requirement-note">L’application vous indique précisément les éléments demandés à chaque étape.</p>
       </div>
     </section>
-    <section class="section"><div class="wrap cta-panel"><div><h2>Une question sur le parcours ?</h2><p>Consultez la FAQ ou contactez l’assistance RIDER.</p></div><a class="button button-light" href="faq.html#contact">Voir l’assistance <span aria-hidden="true">→</span></a></div></section>
+    <section class="section section-wash" id="inscription"><div class="wrap split">
+      <div>
+        <span class="eyebrow">Parcours livreur</span>
+        <h2>Besoin d’aide pour démarrer&nbsp;?</h2>
+        <p class="lead">Vous préférez être accompagné avant de vous lancer ? Laissez vos coordonnées : l’équipe RIDER vous rappelle pour vous guider dans l’inscription.</p>
+        <ul class="feature-list">
+          <li><span>Un échange avec l’équipe RIDER, sans engagement.</span></li>
+          <li><span>De l’aide pour préparer vos documents et votre véhicule.</span></li>
+          <li><span>L’inscription complète se fait ensuite dans RIDER BIKE.</span></li>
+        </ul>
+        <div class="hero-actions" style="margin-top:18px"><a class="button button-secondary" href="https://www.rider.ci/apk/rider-bike.apk" download>Télécharger RIDER BIKE</a><a class="button button-ghost" href="inscription.html#etapes">Voir les 5 étapes détaillées</a></div>
+      </div>
+      <div>
+        <form class="quick-signup request-form" data-rider-form="courierSignup">
+          <span class="eyebrow">Demande de rappel</span><h2>Demander à être rappelé</h2>
+          <p class="form-notice">Envoyez une demande de rappel ; l’inscription et la transmission de vos documents se font ensuite dans RIDER BIKE.</p>
+          <fieldset aria-describedby="courier-form-status"><legend class="visually-hidden">Coordonnées du candidat</legend>
+            <div class="field"><label for="quick-name">Nom complet</label><input id="quick-name" name="name" autocomplete="name" required minlength="2"  maxlength="70" pattern="[A-Za-zÀ-ÖØ-öø-ÿ'’ -]{2,70}" title="Lettres, apostrophes, espaces et tirets ; 70 caractères maximum"/></div>
+            <div class="field"><label for="quick-email">Adresse e-mail</label><input id="quick-email" name="email" type="email" autocomplete="email" required /></div>
+            <div class="field"><label for="quick-phone">Numéro de téléphone</label><div class="phone-field"><span class="phone-country" aria-label="Côte d’Ivoire, indicatif plus 225"><svg class="ci-flag" viewBox="0 0 24 16" aria-hidden="true"><path fill="#f77f00" d="M0 0h8v16H0z"/><path fill="#fff" d="M8 0h8v16H8z"/><path fill="#009e60" d="M16 0h8v16h-8z"/></svg><span>+225</span></span><input id="quick-phone" name="phone" type="tel" autocomplete="tel-national" required aria-describedby="quick-phone-hint"  inputmode="numeric" maxlength="14" pattern="[0-9]{10}" title="10 chiffres (ex. 07 00 00 00 00)"/></div><span class="field-hint" id="quick-phone-hint">Indicatif de la Côte d’Ivoire présélectionné.</span></div>
+            <div class="field"><label for="quick-neighborhood">Commune</label><select id="quick-neighborhood" name="neighborhood" required aria-describedby="neighborhood-hint"><option value="">Choisir une commune</option><option>Abobo</option><option>Adjamé</option><option>Attécoubé</option><option>Cocody</option><option>Koumassi</option><option>Marcory</option><option>Plateau</option><option>Port-Bouët</option><option>Treichville</option><option>Yopougon</option><option>Bingerville</option><option>Songon</option><option>Anyama</option></select><span class="field-hint" id="neighborhood-hint">Commune d’Abidjan où vous souhaitez livrer.</span></div><input type="hidden" name="city" value="Abidjan" />
+            <label class="consent-field" for="quick-consent"><input id="quick-consent" type="checkbox" name="consent" value="yes" required/><span>J’accepte que RIDER utilise ces informations pour me recontacter, selon la <a href="confidentialite.html">politique de confidentialité</a>.</span></label><div class="hp-field" aria-hidden="true"><label for="quick-website">Ne pas remplir</label><input id="quick-website" name="website" type="text" tabindex="-1" autocomplete="off"/></div>
+          </fieldset>
+          <button class="button button-wide" type="submit">Demander un rappel</button>
+          <p class="form-status" id="courier-form-status" data-form-status role="status" aria-live="polite"></p>
+          <p class="app-hint">Cette demande ne crée pas votre compte livreur. L’inscription complète (vérification d’identité, véhicule) se fait dans <a href="https://www.rider.ci/apk/rider-bike.apk" download>RIDER BIKE</a>.</p>
+          <p class="quick-login">Déjà inscrit&nbsp;? <a href="connexion.html#se-connecter">Accéder à mon compte</a></p>
+        </form>
+      </div>
+    </div></section>
+
+    <section class="section"><div class="wrap cta-panel"><div><h2>Une question sur le parcours ?</h2><p>Consultez la FAQ ou contactez l’assistance RIDER.</p></div><a class="button button-light" href="faq.html#contact">Contacter l’assistance</a></div></section>
   </main><div data-site-footer></div>
 </body>
 </html>

@@ -1,0 +1,106 @@
+{
+  "id": "/",
+  "name": "RIDER — La ville est notre terrain",
+  "short_name": "RIDER",
+  "description": "Livraison, RIDER EATS, Marketplace et billets d’événements à Abidjan. Retrouvez les applications RIDER et RIDER BIKE, et les services RIDER depuis votre écran d’accueil.",
+  "lang": "fr",
+  "dir": "ltr",
+  "start_url": "/",
+  "scope": "/",
+  "display": "standalone",
+  "display_override": ["standalone", "minimal-ui"],
+  "orientation": "any",
+  "background_color": "#f4f8f5",
+  "theme_color": "#087443",
+  "categories": ["shopping", "food", "travel", "business"],
+  "prefer_related_applications": false,
+  "launch_handler": {
+    "client_mode": "navigate-existing"
+  },
+  "icons": [
+    {
+      "src": "/assets/icons/icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any"
+    },
+    {
+      "src": "/assets/icons/icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "/assets/icons/icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "/assets/icons/maskable-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "maskable"
+    },
+    {
+      "src": "/assets/icons/maskable-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "maskable"
+    }
+  ],
+  "shortcuts": [
+    {
+      "name": "Télécharger RIDER",
+      "short_name": "Applications",
+      "description": "Les applications RIDER et RIDER BIKE pour Android.",
+      "url": "/applications.html",
+      "icons": [
+        {
+          "src": "/assets/icons/icon-192.png",
+          "sizes": "192x192",
+          "type": "image/png"
+        }
+      ]
+    },
+    {
+      "name": "RIDER TICKETS",
+      "short_name": "Billets",
+      "description": "Concerts, spectacles et événements à Abidjan.",
+      "url": "/rider-tickets.html",
+      "icons": [
+        {
+          "src": "/assets/icons/icon-192.png",
+          "sizes": "192x192",
+          "type": "image/png"
+        }
+      ]
+    },
+    {
+      "name": "Devenir livreur",
+      "short_name": "Livreur",
+      "description": "Le parcours RIDER BIKE pour les livreurs.",
+      "url": "/livreurs.html",
+      "icons": [
+        {
+          "src": "/assets/icons/icon-192.png",
+          "sizes": "192x192",
+          "type": "image/png"
+        }
+      ]
+    },
+    {
+      "name": "Assistance",
+      "short_name": "Aide",
+      "description": "Questions fréquentes et contact RIDER.",
+      "url": "/faq.html",
+      "icons": [
+        {
+          "src": "/assets/icons/icon-192.png",
+          "sizes": "192x192",
+          "type": "image/png"
+        }
+      ]
+    }
+  ]
+}

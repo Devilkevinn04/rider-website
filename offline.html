@@ -1,0 +1,54 @@
+<!doctype html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <meta name="theme-color" content="#087443" />
+  <meta name="robots" content="noindex" />
+  <meta name="description" content="Vous êtes hors ligne. Les pages RIDER déjà consultées restent disponibles." />
+  <title>Hors ligne — RIDER</title>
+  <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+  <style>
+    :root { color-scheme: light; --green: #087443; --green-dark: #062c20; --green-deep: #041d16; --mint: #dff5e9; --wash: #f4f8f5; --muted: #5d6b64; --line: #dce8e0; }
+    * { box-sizing: border-box; }
+    body { margin: 0; min-height: 100vh; display: grid; place-items: center; padding: 24px 16px; color: #10221b; background: radial-gradient(circle at 50% 0%, #eaf7ef 0%, var(--wash) 45%, #eef4f0 100%); font-family: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif; line-height: 1.55; }
+    main { width: min(560px, 100%); padding: clamp(28px, 6vw, 48px); border: 1px solid var(--line); border-radius: 26px; background: #fff; box-shadow: 0 24px 70px rgba(10, 48, 32, .12); text-align: center; }
+    .logo { display: inline-flex; align-items: center; gap: 12px; margin-bottom: 22px; text-decoration: none; }
+    .logo img { width: 52px; height: 52px; border-radius: 14px; }
+    .logo span { color: var(--green); font-size: 1.8rem; font-weight: 950; letter-spacing: -.09em; }
+    .eyebrow { display: block; margin-bottom: 10px; color: var(--green); font-size: .72rem; font-weight: 850; letter-spacing: .14em; text-transform: uppercase; }
+    h1 { margin: 0 0 12px; font-size: clamp(1.8rem, 5vw, 2.5rem); letter-spacing: -.04em; line-height: 1.08; }
+    p { margin: 0 auto 24px; max-width: 40ch; color: var(--muted); }
+    .actions { display: flex; flex-wrap: wrap; justify-content: center; gap: 10px; margin-bottom: 26px; }
+    .button { display: inline-flex; align-items: center; justify-content: center; min-height: 46px; padding: .7rem 1.2rem; border-radius: 999px; background: var(--green); color: #fff; font-weight: 750; text-decoration: none; }
+    .button:hover, .button:focus-visible { background: #056238; }
+    .button-secondary { background: transparent; border: 1px solid #aac9b7; color: var(--green-dark); }
+    .button-secondary:hover, .button-secondary:focus-visible { background: var(--mint); color: var(--green-dark); }
+    .links { display: grid; gap: 8px; margin: 0; padding: 18px 0 0; border-top: 1px solid var(--line); list-style: none; text-align: left; }
+    .links a { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 10px 12px; border-radius: 12px; color: var(--green-dark); font-weight: 650; text-decoration: none; }
+    .links a:hover, .links a:focus-visible { background: var(--wash); }
+    .links a span { color: var(--muted); font-weight: 700; }
+    .note { margin: 18px 0 0; font-size: .82rem; color: var(--muted); }
+    :focus-visible { outline: 3px solid #76c94c; outline-offset: 3px; }
+  </style>
+</head>
+<body>
+  <main>
+    <a class="logo" href="/" aria-label="RIDER, accueil"><img src="/assets/icons/icon-192.png" alt="" width="52" height="52" /><span>RIDER</span></a>
+    <span class="eyebrow">Mode hors ligne</span>
+    <h1>Pas de connexion.</h1>
+    <p>Les pages RIDER que vous avez déjà consultées restent disponibles. Dès que le réseau revient, le site se remet à jour tout seul.</p>
+    <div class="actions">
+      <a class="button" href="/">Réessayer</a>
+      <a class="button button-secondary" href="/faq.html">Assistance</a>
+    </div>
+    <ul class="links" aria-label="Pages RIDER">
+      <li><a href="/applications.html">Voir les applications RIDER <span aria-hidden="true">→</span></a></li>
+      <li><a href="/rider-tickets.html">RIDER TICKETS <span aria-hidden="true">→</span></a></li>
+      <li><a href="/livreurs.html">Devenir livreur <span aria-hidden="true">→</span></a></li>
+      <li><a href="/faq.html#contact">Contacter RIDER <span aria-hidden="true">→</span></a></li>
+    </ul>
+    <p class="note">Astuce : installez RIDER depuis le menu de votre navigateur pour ouvrir le site comme une application.</p>
+  </main>
+</body>
+</html>

@@ -1,6 +1,31 @@
 (() => {
   const config = window.RIDER_CONFIG || {};
   const page = document.body.dataset.page || "home";
+  if (page === "apps") {
+    const profileLinks = [...document.querySelectorAll(".app-profile-links a")];
+    const profileCards = [...document.querySelectorAll(".app-products-grid .app-card")];
+    const emptyState = document.querySelector(".app-profile-empty");
+    const resultState = document.querySelector(".app-profile-result");
+    const profileIds = new Set(profileCards.map(card => card.id));
+    const selectProfile = id => {
+      const selectedId = profileIds.has(id) ? id : "";
+      profileCards.forEach(card => { card.hidden = card.id !== selectedId; });
+      profileLinks.forEach(link => {
+        link.setAttribute("aria-expanded", String(link.hash.slice(1) === selectedId));
+      });
+      if (emptyState) emptyState.hidden = Boolean(selectedId);
+      if (resultState) resultState.hidden = !selectedId;
+    };
+
+    if (profileLinks.length && profileCards.length && emptyState) {
+      selectProfile(window.location.hash.slice(1));
+      profileLinks.forEach(link => link.addEventListener("click", () => selectProfile(link.hash.slice(1))));
+      window.addEventListener("hashchange", () => selectProfile(window.location.hash.slice(1)));
+    }
+  }
+  // L'inscription livreur est une sous-etape du parcours « Devenir RIDER » :
+  // le menu doit garder le meme point de repere que la page livreurs.
+  const navPage = page === "signup" ? "couriers" : page;
   const icons = {
     phone: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 3h3l2 5-2 1.5a15 15 0 0 0 6.5 6.5L16 14l5 2v3a2 2 0 0 1-2 2C10 20 4 14 3 5a2 2 0 0 1 2-2Z"/></svg>',
     mail: '<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="m4 7 8 6 8-6"/></svg>',
@@ -8,59 +33,37 @@
     facebook: '<svg viewBox="0 0 24 24" aria-hidden="true"><path class="icon-fill" d="M14 21v-8h3l.5-3H14V8c0-.9.3-1.5 1.6-1.5H18V3.8c-.7-.1-1.7-.2-2.9-.2-2.8 0-4.7 1.7-4.7 4.8V10H7v3h3.4v8H14Z"/></svg>'
   };
   const menuGroups = [
-    { title: "Découvrir", links: [["Aperçu RIDER", "index.html#parcours", "home"], ["Avantages livreur", "avantages.html", "couriers"], ["Assistance et FAQ", "faq.html", "support"]] },
-    { title: "Services", links: [["Télécharger RIDER", "applications.html", "apps"], ["RIDER TICKETS", "rider-tickets.html", "tickets"], ["Organisateurs d’événements", "organisateurs.html", "organizers"]] },
-    { title: "Rejoindre RIDER", links: [["Devenir RIDER", "livreurs.html", "couriers"], ["Ajouter un restaurant ou un magasin", "commerces.html", "merchants"], ["Partenaires de flotte", "flottes.html", "fleets"], ["RIDER recrute", "jobs.html", "jobs"]] }
+    { title: "Clients", links: [["Télécharger ou ouvrir RIDER", "applications.html#telecharger-rider", "apps"], ["Découvrir RIDER TICKETS", "rider-tickets.html", "tickets"]] },
+    { title: "Livreurs", links: [["Devenir livreur", "livreurs.html", "couriers"], ["Étapes d’inscription", "inscription.html#etapes", "signup"], ["Avantages livreur", "avantages.html", "benefits"]] },
+    { title: "Professionnels", links: [["Restaurant ou magasin", "commerces.html", "merchants"], ["Présenter une flotte", "flottes.html", "fleets"], ["Organiser un événement", "organisateurs.html", "organizers"], ["Emplois chez RIDER", "jobs.html", "jobs"]] },
+    { title: "Mon compte & aide", links: [["Mon compte RIDER", "connexion.html", "account"], ["Aide et questions fréquentes", "faq.html", "faq"]] }
   ];
 
   const header = document.querySelector("[data-site-header]");
   if (header) {
-    if (page === "merchants") {
-      header.innerHTML = `
-        <header class="site-header eats-site-header">
-          <div class="header-inner wrap eats-header-inner">
-            <a class="brand eats-brand" href="index.html" aria-label="RIDER Eats, accueil"><span class="brand-wordmark">RIDER</span><span class="eats-brand-name">eats</span></a>
-            <div class="header-actions eats-header-actions">
-              <span class="nav-locale" lang="fr" aria-label="Côte d’Ivoire, français"><svg class="ci-flag" viewBox="0 0 24 16" aria-hidden="true"><path fill="#f77f00" d="M0 0h8v16H0z"/><path fill="#fff" d="M8 0h8v16H8z"/><path fill="#009e60" d="M16 0h8v16h-8z"/></svg><span>CI</span><span aria-hidden="true">·</span><span>FR</span></span>
-              <a class="eats-login-link" href="connexion.html">Se connecter</a>
-              <a class="button nav-signup" href="commerces.html#partner-registration">S’inscrire</a>
-              <button class="menu-toggle" type="button" aria-expanded="false" aria-controls="primary-nav" aria-label="Ouvrir le menu RIDER Eats"><span></span><span></span><span></span></button>
-            </div>
-            <nav id="primary-nav" class="primary-nav eats-nav" aria-label="Menu RIDER Eats" hidden>
-              <a href="index.html">Accueil</a><a href="index.html#parcours">Livraison</a><a href="commerces.html" aria-current="page">RIDER Eats</a><a href="commerces.html#partner-registration">Restaurants &amp; Magasins</a><a href="livreurs.html">Devenir livreur</a><a href="index.html#apropos">À propos</a><a href="faq.html">FAQ</a><a href="faq.html#contact">Contact</a>
-            </nav>
-          </div>
-        </header>`;
-    } else {
     header.innerHTML = `
       <header class="site-header">
         <div class="header-inner wrap">
           <a class="brand brand-header" href="index.html" aria-label="RIDER, accueil">
-            <img class="brand-logo" src="assets/rider-logo.svg" alt="" width="40" height="40" aria-hidden="true"/>
-            <span class="brand-wordmark" aria-hidden="true">RIDER</span>
+            <img class="brand-logo" src="assets/images/rider-logo.svg" alt="" width="40" height="40" aria-hidden="true"/>
             <span class="brand-tagline">${config.tagline || "La ville est notre terrain."}</span>
           </a>
+          <nav class="header-shortcuts" aria-label="Accès rapides RIDER">
+            <a href="applications.html"${navPage === "apps" ? ' aria-current="page"' : ""}>Applications</a>
+            <a href="connexion.html"${navPage === "account" ? ' aria-current="page"' : ""}>Mon compte</a>
+          </nav>
           <div class="header-actions">
             <span class="nav-locale" lang="fr" aria-label="Côte d’Ivoire, français"><svg class="ci-flag" viewBox="0 0 24 16" aria-hidden="true"><path fill="#f77f00" d="M0 0h8v16H0z"/><path fill="#fff" d="M8 0h8v16H8z"/><path fill="#009e60" d="M16 0h8v16h-8z"/></svg><span>CI</span><span class="locale-separator" aria-hidden="true">·</span><span>FR</span></span>
-            <a class="header-help" href="faq.html">Assistance</a>
-            <a class="button nav-signup" href="inscription.html">S’inscrire</a>
-            <button class="menu-toggle" type="button" aria-expanded="false" aria-controls="primary-nav" aria-label="Ouvrir le menu RIDER">
-              <span></span><span></span><span></span>
+            <button class="menu-toggle" type="button" aria-expanded="false" aria-controls="primary-nav" aria-label="Ouvrir le menu des parcours RIDER">
+              <svg class="menu-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h16"/></svg><span class="menu-label">Parcours</span>
             </button>
           </div>
-          <nav id="primary-nav" class="primary-nav" aria-label="Menu principal RIDER" hidden>
-            <div class="menu-groups">${menuGroups.map(group => `<section class="menu-group"><h2>${group.title}</h2>${group.links.map(([label, href, key]) => `<a href="${href}"${page === key ? ' aria-current="page"' : ""}>${label}<span aria-hidden="true">→</span></a>`).join("")}</section>`).join("")}</div>
-            <aside class="menu-shortcuts" aria-label="Accès rapides">
-              <a class="menu-shortcut" href="livreurs.html"><span class="shortcut-mark" aria-hidden="true">01</span><span><strong>Devenir livreur</strong><small>Découvrir le parcours RIDER</small></span><span aria-hidden="true">→</span></a>
-              <a class="menu-shortcut" href="commerces.html"><span class="shortcut-mark" aria-hidden="true">02</span><span><strong>Ajouter un restaurant ou un magasin</strong><small>Parcours partenaire RIDER Eats</small></span><span aria-hidden="true">→</span></a>
-              <a class="menu-shortcut" href="flottes.html"><span class="shortcut-mark" aria-hidden="true">03</span><span><strong>Inscrire une flotte</strong><small>Espace partenaire dédié</small></span><span aria-hidden="true">→</span></a>
-              <a class="menu-shortcut" href="rider-tickets.html"><span class="shortcut-mark" aria-hidden="true">★</span><span><strong>RIDER TICKETS</strong><small>Billets d’événements, ouvert à tous</small></span><span aria-hidden="true">→</span></a>
-              <a class="menu-shortcut menu-shortcut-muted" href="applications.html"><span class="shortcut-mark" aria-hidden="true">04</span><span><strong>Télécharger RIDER</strong><small>Android · version pilote</small></span><span aria-hidden="true">→</span></a>
-            </aside>
+          <nav id="primary-nav" class="primary-nav" aria-label="Choisir un parcours RIDER" hidden>
+            <h2 class="menu-heading">Où souhaitez-vous aller&nbsp;?</h2>
+            <div class="menu-groups">${menuGroups.map(group => `<section class="menu-group"><h2>${group.title}</h2>${group.links.map(([label, href, key]) => `<a href="${href}"${navPage === key ? ' aria-current="page"' : ""}>${label}<span aria-hidden="true">→</span></a>`).join("")}</section>`).join("")}</div>
           </nav>
         </div>
       </header>`;
-    }
   }
 
   const footer = document.querySelector("[data-site-footer]");
@@ -70,15 +73,72 @@
         <div class="wrap footer-grid">
           <div class="footer-brand">
             <a class="brand brand-footer" href="index.html" aria-label="RIDER, accueil"><span class="brand-wordmark" aria-hidden="true">RIDER</span></a>
-            <p>${config.tagline || "La ville est notre terrain."}</p>
-            <p class="footer-market">${config.market || "Abidjan, Côte d’Ivoire"}</p>
+            <p class="footer-tagline">${config.tagline || "La ville est notre terrain."}</p>
+            <p class="footer-market"><span class="footer-location-mark" aria-hidden="true">●</span>${config.market || "Abidjan, Côte d’Ivoire"}</p>
           </div>
-          <div><h2>Découvrir</h2><a href="livreurs.html">Devenir RIDER</a><a href="avantages.html">Avantages livreur</a><a href="commerces.html">Ajouter un restaurant ou un magasin</a><a href="flottes.html">Partenaires de flotte</a><a href="jobs.html">RIDER recrute</a></div>
-          <div><h2>Services</h2><a href="applications.html">Télécharger l’application</a><a href="rider-tickets.html">RIDER TICKETS</a><a href="organisateurs.html">Organisateurs d’événements</a></div>
-          <div class="footer-contacts"><h2>Contact et informations</h2><a href="${config.contactPhoneHref || "tel:0586395757"}">${icons.phone}<span>${config.contactPhone || "0586395757"}</span></a><a href="mailto:${config.contactEmail || "contact@rider.ci"}">${icons.mail}<span>${config.contactEmail || "contact@rider.ci"}</span></a><a href="mailto:${config.supportEmail || "support@rider.ci"}">${icons.mail}<span>Assistance RIDER</span></a><a href="faq.html">Questions fréquentes</a><a href="conditions.html">Conditions générales</a><a href="confidentialite.html">Confidentialité</a><a href="suppression-compte.html">Supprimer son compte</a></div>
+          <nav class="footer-nav" aria-labelledby="footer-paths-title"><h2 id="footer-paths-title">Parcours</h2><ul><li><a href="livreurs.html">Devenir RIDER</a></li><li><a href="avantages.html">Avantages livreur</a></li><li><a href="commerces.html">Ajouter un restaurant ou un magasin</a></li><li><a href="flottes.html">Partenaires de flotte</a></li><li><a href="jobs.html">RIDER recrute</a></li></ul></nav>
+          <nav class="footer-nav" aria-labelledby="footer-services-title"><h2 id="footer-services-title">Services</h2><ul><li><a href="applications.html">Applications RIDER</a></li><li><a href="rider-tickets.html">RIDER TICKETS</a></li><li><a href="organisateurs.html">Organisateurs d’événements</a></li><li><a href="connexion.html">Mon compte RIDER</a></li></ul></nav>
+          <div class="footer-contacts" aria-labelledby="footer-contact-title"><h2 id="footer-contact-title">Besoin d’aide&nbsp;?</h2><a href="${config.contactPhoneHref || "tel:0586395757"}">${icons.phone}<span>${config.contactPhone || "0586395757"}</span></a><a href="mailto:${config.contactEmail || "contact@rider.ci"}">${icons.mail}<span>${config.contactEmail || "contact@rider.ci"}</span></a><a href="mailto:${config.supportEmail || "support@rider.ci"}">${icons.mail}<span>Écrire à l’assistance</span></a><a href="faq.html">Consulter les questions fréquentes <span aria-hidden="true">→</span></a><div class="footer-legal-links"><a href="conditions.html">Conditions</a><a href="confidentialite.html">Confidentialité</a><a href="suppression-compte.html">Supprimer son compte</a></div></div>
         </div>
-        <div class="wrap footer-bottom"><span>© <span data-year></span> RIDER</span><span class="social-links"><a href="${config.socialLinks?.instagram || "https://www.instagram.com/rider_bikeci/"}" target="_blank" rel="noopener noreferrer" aria-label="RIDER sur Instagram (nouvel onglet)">${icons.instagram}<span>Instagram</span></a><a href="${config.socialLinks?.facebook || "https://www.facebook.com/share/19uwiDn8W3/"}" target="_blank" rel="noopener noreferrer" aria-label="RIDER sur Facebook (nouvel onglet)">${icons.facebook}<span>Facebook</span></a></span><span>Site public — Côte d’Ivoire</span></div>
+        <div class="footer-bottom"><div class="wrap footer-bottom-inner"><span>© <span data-year></span> RIDER</span><span class="social-links"><a href="${config.socialLinks?.instagram || "https://www.instagram.com/rider_bikeci/"}" target="_blank" rel="noopener noreferrer" aria-label="RIDER sur Instagram (nouvel onglet)">${icons.instagram}<span>Instagram</span></a><a href="${config.socialLinks?.facebook || "https://www.facebook.com/share/19uwiDn8W3/"}" target="_blank" rel="noopener noreferrer" aria-label="RIDER sur Facebook (nouvel onglet)">${icons.facebook}<span>Facebook</span></a></span><span>Site officiel · Côte d’Ivoire</span></div></div>
       </footer>`;
+  }
+
+  /* Liens profonds (#inscription, #contact, #parcours...) : l'en-tete et le
+     pied de page sont injectes par ce script, donc le navigateur calcule la
+     position de l'ancre avant que la page ait sa hauteur definitive. On la
+     recale une fois tout charge, en reservant la hauteur de l'en-tete collant. */
+  const alignerAncre = () => {
+    const hash = window.location.hash;
+    if (!hash || hash === "#") return;
+    let cible = null;
+    try { cible = document.querySelector(decodeURIComponent(hash)); } catch (_) { return; }
+    if (!cible) return;
+    const entete = document.querySelector(".site-header");
+    const marge = (entete ? entete.getBoundingClientRect().height : 0) + 16;
+    const haut = cible.getBoundingClientRect().top + window.scrollY - marge;
+    const racine = document.documentElement;
+    const precedent = racine.style.scrollBehavior;
+    racine.style.scrollBehavior = "auto";
+    window.scrollTo(0, Math.max(0, haut));
+    racine.style.scrollBehavior = precedent;
+  };
+  window.addEventListener("load", () => window.setTimeout(alignerAncre, 0), { once: true });
+  window.addEventListener("hashchange", () => window.setTimeout(alignerAncre, 0));
+
+  /* FIL D'ARIANE : le visiteur garde un repere de position sur les pages
+     interieures, sans ajouter un bloc de liens identique a chaque page.
+     L'accueil, les pages d'erreur autonomes et le back-office restent hors
+     de ce cadre. */
+  const filAriane = {
+    apps: { label: "Applications" },
+    benefits: { label: "Avantages livreur", parent: ["Devenir livreur", "livreurs.html"] },
+    tickets: { label: "RIDER TICKETS" },
+    couriers: { label: "Devenir livreur" },
+    signup: { label: "Inscription livreur", parent: ["Devenir livreur", "livreurs.html"] },
+    merchants: { label: "Commerces et restaurants" },
+    fleets: { label: "Partenaires de flotte" },
+    organizers: { label: "Organisateurs d’événements" },
+    jobs: { label: "RIDER recrute" },
+    account: { label: "Mon compte RIDER" },
+    faq: { label: "Assistance et FAQ" },
+    "legal-conditions": { label: "Conditions d’utilisation" },
+    "legal-privacy": { label: "Confidentialité" },
+    "legal-delete": { label: "Supprimer son compte" }
+  };
+  const principal = document.querySelector("main");
+  if (principal) {
+    const ici = filAriane[page];
+    if (ici && !principal.querySelector(".breadcrumb")) {
+      const nav = document.createElement("nav");
+      nav.className = "breadcrumb";
+      nav.setAttribute("aria-label", "Fil d’Ariane");
+      const parent = ici.parent
+        ? `<li><a href="${ici.parent[1]}">${ici.parent[0]}</a></li>`
+        : "";
+      nav.innerHTML = `<div class="wrap"><ol><li><a href="index.html">Accueil</a></li>${parent}<li aria-current="page">${ici.label}</li></ol></div>`;
+      principal.prepend(nav);
+    }
   }
 
   const contactLinks = {
@@ -98,15 +158,14 @@
   const menuButton = document.querySelector(".menu-toggle");
   const nav = document.querySelector(".primary-nav");
   if (menuButton && nav) {
-    const isEatsMobile = () => page === "merchants" && window.matchMedia("(max-width: 1100px)").matches;
-    if (page === "merchants") nav.hidden = isEatsMobile();
     const links = [...nav.querySelectorAll("a")];
-    const closeMenu = () => { menuButton.setAttribute("aria-expanded", "false"); menuButton.setAttribute("aria-label", "Ouvrir le menu RIDER"); nav.hidden = page === "merchants" ? isEatsMobile() : true; };
+    const closeMenu = () => { menuButton.setAttribute("aria-expanded", "false"); menuButton.setAttribute("aria-label", "Ouvrir le menu des parcours RIDER"); nav.hidden = true; document.body.classList.remove("menu-open"); };
     menuButton.addEventListener("click", () => {
       const open = menuButton.getAttribute("aria-expanded") !== "true";
       menuButton.setAttribute("aria-expanded", String(open));
-      menuButton.setAttribute("aria-label", open ? "Fermer le menu RIDER" : "Ouvrir le menu RIDER");
+      menuButton.setAttribute("aria-label", open ? "Fermer le menu des parcours RIDER" : "Ouvrir le menu des parcours RIDER");
       nav.hidden = !open;
+      document.body.classList.toggle("menu-open", open);
       if (open) links[0]?.focus();
       else menuButton.focus();
     });
@@ -119,10 +178,6 @@
         if (event.shiftKey && document.activeElement === first) { event.preventDefault(); last?.focus(); }
         else if (!event.shiftKey && document.activeElement === last) { event.preventDefault(); first?.focus(); }
       }
-    });
-    if (page === "merchants") window.addEventListener("resize", () => {
-      if (!isEatsMobile()) { menuButton.setAttribute("aria-expanded", "false"); nav.hidden = false; }
-      else if (menuButton.getAttribute("aria-expanded") !== "true") nav.hidden = true;
     });
   }
 
@@ -347,6 +402,16 @@
             meta.appendChild(puce);
           });
         carte.appendChild(meta);
+
+        if (o.closes_at) {
+          const d = new Date(o.closes_at);
+          if (!Number.isNaN(d.getTime())) {
+            const note = document.createElement("p");
+            note.className = "job-close";
+            note.textContent = `Candidatures ouvertes jusqu’au ${new Intl.DateTimeFormat("fr-FR", { day: "numeric", month: "long", year: "numeric" }).format(d)}.`;
+            carte.appendChild(note);
+          }
+        }
 
         const corps = document.createElement("div");
         corps.className = "job-body";
@@ -682,7 +747,16 @@
       const approximatif = mots.length > 0 && meilleurScore < mots.length;
       if (ask) ask.hidden = !(mots.length > 0 && (visibleCount === 0 || approximatif));
       const repris = document.querySelector("[data-faq-ask-question]");
-      if (repris && ask && !ask.hidden && !repris.value.trim()) repris.value = faqSearch.value.trim();
+      if (repris && ask && !ask.hidden) {
+        const current = repris.value.trim();
+        const auto = repris.dataset.autofilled || "";
+        const suggestion = faqSearch.value.trim();
+        if ((!current || current === auto) && current !== suggestion) {
+          repris.value = suggestion;
+          repris.dataset.autofilled = repris.value.trim();
+          repris.dispatchEvent(new Event("input", { bubbles: true }));
+        }
+      }
       if (empty) empty.hidden = visibleCount !== 0;
     };
     /* « Posez votre question » : la question part dans RIDER CONSOLE.
@@ -783,6 +857,24 @@ Pour me répondre : ${contact}` : valeur("message");
       updateFaq();
     }));
     updateFaq();
+
+    /* Les cartes de categorie et les liens « Voir les reponses » ciblent une
+       question precise (#help-couriers, #help-business...). A l'arrivee, on
+       ouvre sa reponse : sinon le visiteur atterrit sur un titre replie et le
+       bouton ne tient pas sa promesse. */
+    const ouvrirDepuisAncre = () => {
+      if (!location.hash) return;
+      let cible;
+      try { cible = document.getElementById(decodeURIComponent(location.hash.slice(1))); } catch (_) { return; }
+      if (!cible || !cible.classList.contains("faq-item")) return;
+      const bouton = cible.querySelector("button[aria-controls]");
+      if (!bouton) return;
+      bouton.setAttribute("aria-expanded", "true");
+      const panneau = document.getElementById(bouton.getAttribute("aria-controls"));
+      if (panneau) panneau.hidden = false;
+    };
+    window.addEventListener("hashchange", ouvrirDepuisAncre);
+    ouvrirDepuisAncre();
   }
 
   document.querySelectorAll(".step-form").forEach(form => {
@@ -812,6 +904,100 @@ Pour me répondre : ${contact}` : valeur("message");
     showStep(0);
   });
 
+  document.querySelectorAll("form").forEach(form => {
+    if (form.querySelector("[data-progress]")) return;
+    const required = [...form.querySelectorAll("input[required], select[required], textarea[required]")]
+      .filter(field => field.type !== "hidden" && !field.closest(".hp-field, .faq-ask-trap"));
+    if (!required.length) return;
+
+    const groups = [];
+    const radioGroups = new Map();
+    required.forEach(field => {
+      if (field.type === "radio") {
+        if (!radioGroups.has(field.name)) {
+          const group = required.filter(item => item.type === "radio" && item.name === field.name);
+          radioGroups.set(field.name, group);
+          groups.push(group);
+        }
+      } else {
+        groups.push([field]);
+      }
+
+      const markerTarget = field.type === "radio"
+        ? form.querySelector(".field-label")
+        : field.type === "checkbox"
+          ? field.closest("label")?.querySelector("span")
+          : [...form.querySelectorAll("label[for]")].find(label => label.htmlFor === field.id);
+      if (markerTarget && !markerTarget.querySelector(".required-mark")) {
+        const marker = document.createElement("span");
+        marker.className = "required-mark";
+        marker.setAttribute("aria-hidden", "true");
+        marker.textContent = " *";
+        markerTarget.append(marker);
+      }
+    });
+
+    const completion = document.createElement("div");
+    completion.className = "form-completion";
+    completion.innerHTML = `<div class="form-completion-heading"><span><span class="required-mark" aria-hidden="true">*</span> Champs obligatoires</span><strong data-completion-count></strong></div><div class="form-completion-track" role="progressbar" aria-label="Champs obligatoires complétés" aria-valuemin="0" aria-valuemax="${groups.length}" aria-valuenow="0"><span></span></div>`;
+    const heading = form.querySelector("h2");
+    const following = heading?.nextElementSibling;
+    const introduction = form.querySelector(".form-notice")
+      || (following?.matches("p:not([hidden])") ? following : heading);
+    if (introduction) introduction.after(completion);
+    else form.prepend(completion);
+
+    const count = completion.querySelector("[data-completion-count]");
+    const progress = completion.querySelector('[role="progressbar"]');
+    const updateCompletion = () => {
+      const completed = groups.filter(group => group[0].type === "radio"
+        ? group.some(field => field.checked)
+        : group.every(field => field.validity.valid)).length;
+      const percent = Math.round(completed / groups.length * 100);
+      count.textContent = `${completed} / ${groups.length}`;
+      progress.setAttribute("aria-valuenow", String(completed));
+      progress.setAttribute("aria-valuetext", `${completed} sur ${groups.length} champs obligatoires renseignés`);
+      progress.style.setProperty("--completion", `${percent}%`);
+      completion.dataset.complete = String(completed === groups.length);
+    };
+
+    const updateCounters = [];
+    form.querySelectorAll("textarea[maxlength]").forEach((field, index) => {
+      const counter = document.createElement("span");
+      counter.className = "field-counter";
+      counter.id = `form-counter-${form.id || form.dataset.riderForm || "faq"}-${index}`;
+      const hintIds = new Set((field.getAttribute("aria-describedby") || "").split(/\s+/).filter(Boolean));
+      hintIds.add(counter.id);
+      field.setAttribute("aria-describedby", [...hintIds].join(" "));
+      const updateCounter = () => { counter.textContent = `${field.value.length} / ${field.maxLength}`; };
+      updateCounters.push(updateCounter);
+      field.addEventListener("input", updateCounter);
+      field.after(counter);
+      updateCounter();
+    });
+
+    form.addEventListener("input", updateCompletion);
+    form.addEventListener("change", updateCompletion);
+    form.addEventListener("reset", () => window.setTimeout(() => {
+      updateCompletion();
+      updateCounters.forEach(update => update());
+    }, 0));
+    updateCompletion();
+  });
+
+  /* Numéros de téléphone : ne garder que les chiffres (10). Le maxlength HTML
+     est volontairement un peu plus large pour laisser coller un numéro formaté
+     avec espaces avant nettoyage, sans le tronquer. */
+  document.querySelectorAll('input[type="tel"][inputmode="numeric"]').forEach(input => {
+    const clean = () => {
+      const digits = input.value.replace(/\D/g, "").slice(0, 10);
+      if (input.value !== digits) input.value = digits;
+    };
+    input.addEventListener("input", clean);
+    input.addEventListener("paste", () => setTimeout(clean, 0));
+    input.addEventListener("blur", clean);
+  });
+
   /* Formulaires de demande (26/10/2026) : envoyés au point de réception RIDER, champ « kind » selon le parcours.
      Requête simple (URLSearchParams) : aucun en-tête personnalisé, aucune donnée gardée dans le navigateur. */
   const formKinds = { courierSignup: "COURIER", merchantLead: "MERCHANT", fleetLead: "FLEET", organizerLead: "ORGANIZER",
@@ -828,7 +1014,11 @@ Pour me répondre : ${contact}` : valeur("message");
     const submit = form.querySelector('[type="submit"]');
     const status = form.querySelector("[data-form-status]");
     const label = submit ? submit.textContent : "";
-    const say = (text, kind) => { if (status) { status.textContent = text; status.dataset.state = kind || ""; } };
+    const say = (text, kind) => {
+      if (!status) return;
+      status.textContent = text;
+      status.dataset.state = kind || "";
+    };
     if (!ready) {
       if (fieldset) fieldset.disabled = true;
       if (submit) submit.disabled = true;
@@ -852,13 +1042,15 @@ Pour me répondre : ${contact}` : valeur("message");
       // Service de reception absent ou injoignable : message clair, jamais d'erreur brute.
       const unavailable = `Envoi temporairement indisponible. Contactez ${config.supportEmail || "support@rider.ci"} ou le 05 86 39 57 57.`;
       if (submit) { submit.disabled = true; submit.textContent = "Envoi…"; }
+      form.setAttribute("aria-busy", "true");
       say("Envoi de votre demande…", "pending");
       try {
         const response = await fetch(endpoint, { method: "POST", body: params });
         let body = {};
         try { body = await response.json(); } catch (_) { body = {}; }
         if (response.status === 201 || (response.ok && body.ok)) {
-          say(`Merci ! Votre demande est bien enregistrée${body.reference ? ` (référence ${body.reference})` : ""}. L’équipe RIDER vous recontacte.`, "success");
+          say(`Merci ! Votre demande est bien enregistrée${body.reference ? ` (référence ${body.reference})` : ""}. L’équipe RIDER vous recontacte.`,
+            "success");
           form.reset();
         } else if (response.status === 429) {
           say("Trop de demandes envoyées depuis votre connexion. Réessayez dans quelques minutes.", "error");
@@ -870,47 +1062,12 @@ Pour me répondre : ${contact}` : valeur("message");
       } catch (_) {
         say(unavailable, "error");
       } finally {
+        form.removeAttribute("aria-busy");
         if (submit) { submit.disabled = false; submit.textContent = label; }
       }
     });
   });
 
-  /* Téléchargement des applications (26/10/2026) : carte « Flashez pour télécharger l’app » sur ordinateur, bouton
-     « Télécharger l’app » sur téléphone. La fermeture est mémorisée sur cet appareil quand le navigateur le permet. */
-  const popKey = "rider_download_pop_closed";
-  const downloadsUrl = config.downloadsUrl || "https://www.rider.ci/applications.html";
-  let popClosed = false;
-  try { popClosed = window.localStorage.getItem(popKey) === "1"; } catch (_) { popClosed = false; }
-  if (page !== "apps") {
-    const fab = document.createElement("a");
-    fab.className = "download-fab";
-    fab.href = "applications.html";
-    fab.textContent = "Télécharger l’app";
-    document.body.appendChild(fab);
-  }
-  if (page !== "apps" && !popClosed) {
-    const pop = document.createElement("aside");
-    pop.className = "download-pop";
-    pop.setAttribute("role", "dialog");
-    pop.setAttribute("aria-label", "Télécharger l’application RIDER");
-    pop.setAttribute("aria-describedby", "download-pop-text");
-    pop.innerHTML = `
-      <span class="download-pop-tab" aria-hidden="true">RIDER</span>
-      <button class="download-pop-close" type="button" aria-label="Fermer la fenêtre de téléchargement"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg></button>
-      <p class="download-pop-title" id="download-pop-text">On te livre quoi aujourd’hui ?</p>
-      <a class="download-pop-promo-link" href="${downloadsUrl}" aria-label="Télécharger l’application RIDER"><img class="download-pop-promo" src="assets/promo-livraison.webp" alt="RIDER — on te livre quoi aujourd’hui ?" loading="lazy"/></a>
-      <a class="download-pop-cta" href="${downloadsUrl}">Télécharger l’app RIDER</a>
-      <p class="download-pop-note">Android · version pilote</p>`;
-    document.body.appendChild(pop);
-    const close = () => {
-      pop.remove();
-      try { window.localStorage.setItem(popKey, "1"); } catch (_) { /* navigateur sans stockage : rien n'est gardé */ }
-    };
-    pop.querySelector(".download-pop-close").addEventListener("click", close);
-    document.addEventListener("keydown", event => {
-      if (event.key === "Escape" && document.body.contains(pop) && (pop.contains(document.activeElement) || !menuButton || menuButton.getAttribute("aria-expanded") !== "true")) close();
-    });
-  }
 })();
 
 /* ---------------------------------------------------------------------------
@@ -921,7 +1078,7 @@ Pour me répondre : ${contact}` : valeur("message");
    et que le backend (app/auth/schemas.py).
 --------------------------------------------------------------------------- */
 (() => {
-  const NAME_FORBIDDEN = /[^A-Za-z\u00C0-\u00D6\u00D8-\u00F6\u00F8-\u00FF' -]/g;
+  const NAME_FORBIDDEN = /[^A-Za-z\u00C0-\u00D6\u00D8-\u00F6\u00F8-\u00FF'\u2019 -]/g;
 
   const filter = (input, clean) => {
     const apply = () => {
@@ -942,5 +1099,194 @@ Pour me répondre : ${contact}` : valeur("message");
 
   document.querySelectorAll('input[autocomplete="name"]').forEach(input => {
     filter(input, v => v.replace(NAME_FORBIDDEN, "").slice(0, 70));
+  });
+})();
+
+/* ---------------------------------------------------------------------------
+   PWA (09/12/2026) : hors-ligne et mises a jour.
+
+   Le service worker (sw.js) garde une coquille du site en cache. Ici on ne
+   fait que deux choses, sans jamais bloquer la page :
+     * enregistrer le service worker ;
+     * signaler une perte de reseau ou une nouvelle version, une seule fois
+       par version, en laissant le visiteur choisir de recharger.
+   L'installation reste accessible depuis la page Applications, sans invite
+   automatique pendant la navigation.
+--------------------------------------------------------------------------- */
+(() => {
+  const page = document.body.dataset.page || "";
+  if (page === "admin") return;
+
+  const canRegister =
+    "serviceWorker" in navigator &&
+    (location.protocol === "https:" ||
+      location.hostname === "localhost" ||
+      location.hostname === "127.0.0.1");
+
+  const UPDATE_SEEN_KEY = "rider_pwa_update_seen_version";
+  const seenUpdateVersion = () => {
+    try {
+      return window.localStorage.getItem(UPDATE_SEEN_KEY) ||
+        window.sessionStorage.getItem(UPDATE_SEEN_KEY) || "";
+    } catch (_) {
+      try { return window.sessionStorage.getItem(UPDATE_SEEN_KEY) || ""; } catch (_) { return ""; }
+    }
+  };
+  const rememberUpdateVersion = version => {
+    let persistent = false;
+    try {
+      window.localStorage.setItem(UPDATE_SEEN_KEY, version);
+      persistent = true;
+    } catch (_) {}
+    if (!persistent) {
+      try { window.sessionStorage.setItem(UPDATE_SEEN_KEY, version); } catch (_) {}
+    }
+  };
+
+  let toastEl = null;
+  let toastTimer = 0;
+
+  function buildToast() {
+    if (toastEl) return toastEl;
+    toastEl = document.createElement("div");
+    toastEl.className = "pwa-toast";
+    toastEl.setAttribute("role", "status");
+    toastEl.setAttribute("aria-live", "polite");
+    toastEl.hidden = true;
+    toastEl.innerHTML = `
+      <span class="pwa-toast-text"></span>
+      <button class="pwa-toast-action" type="button" hidden></button>
+      <button class="pwa-toast-close" type="button" aria-label="Fermer le message">×</button>`;
+    const header = document.querySelector("[data-site-header]");
+    if (header) header.insertAdjacentElement("afterend", toastEl);
+    else document.body.appendChild(toastEl);
+    toastEl.querySelector(".pwa-toast-close").addEventListener("click", hideToast);
+    return toastEl;
+  }
+
+  function showToast(message, actionLabel, onAction, duration) {
+    const el = buildToast();
+    el.querySelector(".pwa-toast-text").textContent = message;
+    const action = el.querySelector(".pwa-toast-action");
+    if (actionLabel) {
+      action.hidden = false;
+      action.textContent = actionLabel;
+      action.onclick = () => {
+        hideToast();
+        if (onAction) onAction();
+      };
+    } else {
+      action.hidden = true;
+      action.onclick = null;
+    }
+    el.classList.toggle("pwa-toast-banner", Boolean(actionLabel));
+    el.hidden = false;
+    window.clearTimeout(toastTimer);
+    if (duration) toastTimer = window.setTimeout(hideToast, duration);
+  }
+
+  function hideToast() {
+    window.clearTimeout(toastTimer);
+    if (toastEl) toastEl.hidden = true;
+  }
+
+  /* Etat du reseau -------------------------------------------------------- */
+  const offlineMessage = "Vous êtes hors ligne. Les pages déjà consultées restent disponibles.";
+  if (!navigator.onLine) {
+    showToast(offlineMessage, "", null, 0);
+  }
+  window.addEventListener("offline", () => {
+    showToast(offlineMessage, "", null, 0);
+  });
+  window.addEventListener("online", () => {
+    if (toastEl?.querySelector(".pwa-toast-text").textContent === offlineMessage) hideToast();
+  });
+
+  /* Service worker -------------------------------------------------------- */
+  if (!canRegister) return;
+
+  let updateRequested = false;
+  let refreshing = false;
+  let lastNotifiedVersion = "";
+
+  navigator.serviceWorker.addEventListener("controllerchange", () => {
+    if (!updateRequested || refreshing) return;
+    refreshing = true;
+    window.location.reload();
+  });
+
+  const getWorkerVersion = worker => new Promise(resolve => {
+    const fallback = worker.scriptURL || "unknown";
+    if (typeof MessageChannel !== "function") { resolve(fallback); return; }
+    let channel;
+    try { channel = new MessageChannel(); } catch (_) { resolve(fallback); return; }
+    let settled = false;
+    const finish = version => {
+      if (settled) return;
+      settled = true;
+      window.clearTimeout(timeout);
+      channel.port1.close();
+      resolve(version);
+    };
+    const timeout = window.setTimeout(() => finish(fallback), 1000);
+    channel.port1.onmessage = event => {
+      finish(typeof event.data?.version === "string" ? event.data.version : fallback);
+    };
+    try {
+      worker.postMessage({ type: "GET_VERSION" }, [channel.port2]);
+    } catch (_) {
+      finish(fallback);
+    }
+  });
+
+  const notifyUpdate = async worker => {
+    const version = await getWorkerVersion(worker);
+    if (version === seenUpdateVersion() || version === lastNotifiedVersion) return;
+    lastNotifiedVersion = version;
+    rememberUpdateVersion(version);
+    showToast(
+      "Une nouvelle version de RIDER est disponible.",
+      "Recharger",
+      () => {
+        updateRequested = true;
+        if (worker) worker.postMessage({ type: "SKIP_WAITING" });
+      },
+      0
+    );
+  };
+
+  const watchRegistration = registration => {
+    if (registration.waiting) notifyUpdate(registration.waiting);
+
+    registration.addEventListener("updatefound", () => {
+      const worker = registration.installing;
+      if (!worker) return;
+      worker.addEventListener("statechange", () => {
+        if (worker.state === "installed" && navigator.serviceWorker.controller) {
+          notifyUpdate(worker);
+        }
+      });
+    });
+
+    /* Verifier les mises a jour au retour sur l'onglet, au plus une fois par
+       heure : le service worker se met ainsi a jour sans purger de cache. */
+    let lastCheck = 0;
+    document.addEventListener("visibilitychange", () => {
+      if (document.visibilityState !== "visible") return;
+      if (Date.now() - lastCheck < 60 * 60 * 1000) return;
+      lastCheck = Date.now();
+      registration.update().catch(error => {
+        console.warn("Vérification de la mise à jour RIDER échouée :", error);
+      });
+    });
+  };
+
+  window.addEventListener("load", () => {
+    navigator.serviceWorker
+      .register("/sw.js", { scope: "/" })
+      .then(watchRegistration)
+      .catch(error => {
+        console.warn("Service worker RIDER non enregistré :", error);
+      });
   });
 })();
