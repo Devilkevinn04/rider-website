@@ -36,7 +36,8 @@ par rôle.
 Seuls les fichiers autorisés dans `deploy/site-publication.rules` sont copiés :
 les pages publiques nommées, les fichiers publics racine, `assets/` et les deux
 APK stables. Ajouter toute nouvelle page à cette liste avant publication.
-Les fichiers exclus déjà présents sur le serveur ne sont pas supprimés.
+Les anciens fichiers `assets/`, les autres APK et les fichiers exclus déjà
+présents sur le serveur ne sont pas supprimés.
 
 ## Travailler en local
 

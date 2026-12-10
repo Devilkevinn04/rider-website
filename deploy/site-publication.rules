@@ -5,6 +5,7 @@
 - *.orig
 - *.rar*
 P /apk/***
+P /assets/***
 + /apk/
 + /apk/rider-client.apk
 + /apk/rider-bike.apk

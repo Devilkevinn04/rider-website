@@ -45,7 +45,7 @@ Variables reconnues :
 - `test_forms_final.js` : repères et progression des six formulaires, compteurs de texte,
   envoi simulé (succès et erreur), vérification du `kind` et des états de confirmation.
 - `test_deploy_filter.js` : copie limitée aux fichiers publics, protection des
-  APK déjà présents et conservation des fichiers exclus sur le serveur.
+  APK et ressources déjà présents et conservation des fichiers exclus sur le serveur.
 
 Les tests ne remplacent pas une vérification manuelle du rendu, mais ils
 attrapent les régressions de liens, de mise en page mobile et de formulaires.

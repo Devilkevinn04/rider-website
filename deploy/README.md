@@ -9,7 +9,8 @@ que https://www.rider.ci/ répond 200. En cas d'échec, l'ancien site est restau
 
 La liste autorise les pages publiques nommées, les fichiers de configuration publics,
 `assets/` et les deux APK stables. Toute nouvelle page doit y être ajoutée avant
-sa publication. Les autres APK existants restent protégés sur le serveur.
+sa publication. Les autres APK et les anciennes ressources `assets/` restent
+protégés sur le serveur afin de préserver les liens existants.
 Les fichiers exclus déjà présents sur le serveur ne sont pas supprimés : il faut
 les inventorier et les retirer séparément après vérification si nécessaire.
 

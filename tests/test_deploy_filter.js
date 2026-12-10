@@ -54,9 +54,10 @@ try {
   assert.equal(read("apk/rider-client.apk"), "new-client");
   assert.equal(read("apk/rider-bike.apk"), "new-bike");
   assert.equal(read("apk/previous.apk"), "keep");
+  assert.equal(read("assets/obsolete.css"), "obsolete");
   assert.equal(read("existing-private.txt"), "keep");
   for (const name of [
-    "assets/.secret", "assets/images/old.bak", "assets/obsolete.css",
+    "assets/.secret", "assets/images/old.bak",
     "apk/private.apk", "node_modules", ".venv", "scripts", "package.json",
     "unexpected.html",
   ]) assert.equal(exists(name), false, `${name} ne doit pas être publié`);
