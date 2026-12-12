@@ -33,6 +33,7 @@ const PAGES = ["index.html","applications.html","avantages.html","commerces.html
   // 2) Menu mobile : aucun bouton flottant ne recouvre ses liens.
   const page = await browser.newPage({ viewport: { width: 390, height: 844 } });
   await page.goto(BASE + "index.html", { waitUntil: "load" });
+  await page.waitForSelector('.menu-toggle', { timeout: 10000 });
   const overlaysBefore = await page.locator(".download-pop, .download-fab, .pwa-install").count();
   await page.locator(".menu-toggle").click();
   const overlaysOpen = await page.locator(".download-pop, .download-fab, .pwa-install").count();
@@ -43,6 +44,7 @@ const PAGES = ["index.html","applications.html","avantages.html","commerces.html
   rec(overlaysBefore === 0 && overlaysOpen === 0 && lastOk, `menu mobile : aucun bouton fixe, accès FAQ direct=${lastOk}`);
 
   await page.goto(BASE + "index.html", { waitUntil: "load" });
+  await page.waitForSelector('.menu-toggle', { timeout: 10000 });
   await page.locator(".menu-toggle").click();
   await page.keyboard.press("Escape");
   const overlaysAfter = await page.locator(".download-pop, .download-fab, .pwa-install").count();

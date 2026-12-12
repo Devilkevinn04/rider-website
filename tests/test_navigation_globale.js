@@ -42,6 +42,7 @@ const MENU = [
   const page = await browser.newPage({ viewport: { width: 1280, height: 900 } });
   for (const [name, labels] of Object.entries(BREADCRUMB)) {
     await page.goto(BASE + name, { waitUntil: "load" });
+    await page.waitForSelector('.menu-toggle', { timeout: 10000 }).catch(() => {});
     await page.waitForTimeout(100);
     const got = await page.locator(".breadcrumb li").evaluateAll(li => li.map(x => x.textContent.trim()));
     record(JSON.stringify(got) === JSON.stringify(labels), `fil d’Ariane ${name} -> ${got.join(" > ")}`);
@@ -57,6 +58,7 @@ const MENU = [
   // 3) Menu mobile : chaque entrée mène à sa destination.
   await page.setViewportSize({ width: 390, height: 844 });
   await page.goto(BASE + "index.html", { waitUntil: "load" });
+  await page.waitForSelector('.menu-toggle', { timeout: 10000 });
   for (const [label, expected] of MENU) {
     const toggle = page.locator(".menu-toggle");
     if (!(await page.locator(".primary-nav").isVisible())) await toggle.click();
@@ -75,12 +77,14 @@ const MENU = [
     const want = new URL(expected, BASE);
     record(got.href === want.href, `menu mobile « ${label} » -> ${got.pathname}${got.hash}`);
     await page.goto(BASE + "index.html", { waitUntil: "load" });
+    await page.waitForSelector('.menu-toggle', { timeout: 10000 }).catch(() => {});
   }
 
   // 4) Les parcours de téléchargement restent accessibles sans recouvrir la page.
   await page.setViewportSize({ width: 1280, height: 900 });
   const popPage = await browser.newPage({ viewport: { width: 1280, height: 900 } });
   await popPage.goto(BASE + "index.html", { waitUntil: "load" });
+  await popPage.waitForSelector('.menu-toggle', { timeout: 10000 }).catch(() => {});
   const overlayCount = await popPage.locator(".download-pop, .download-fab, .pwa-install").count();
   const shortcuts = await popPage.locator(".header-shortcuts a").evaluateAll(as => as.map(a => a.getAttribute("href")));
   const shortcutsVisible = await popPage.locator(".header-shortcuts a").evaluateAll(as =>
