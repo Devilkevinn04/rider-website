@@ -28,7 +28,7 @@ const MAX_DATA = 40;
 const MAX_MEDIA = 60;
 
 /* ESTAMPILLE:DEBUT */
-const CACHE_VERSION = "48112daa0a";
+const CACHE_VERSION = "16ae784bfb";
 const PRECACHE = [
   "/",
   "/404.html",
@@ -62,7 +62,7 @@ const PRECACHE = [
   "/assets/icons/apple-touch-icon.png",
   "/assets/css/styles.css?v=4c5336a73a",
   "/assets/js/app.js?v=68741f7ae7",
-  "/assets/js/site-config.js?v=c20b334814",
+  "/assets/js/site-config.js?v=e9e6997b81",
   "/assets/js/parcours-3d.js?v=7230b0a2fe"
 ];
 /* ESTAMPILLE:FIN */
