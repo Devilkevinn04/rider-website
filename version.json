@@ -1,18 +1,18 @@
 {
   "rider-client": {
-    "version_name": "1.0.31",
-    "version_code": 35,
+    "version_name": "1.0.32",
+    "version_code": 36,
     "url": "https://www.rider.ci/apk/rider-client.apk",
     "file": "rider-client.apk",
-    "size_bytes": 83845960,
-    "sha256": "d977202f3e67e9e19ca8b5a86395aecafeead211af62b76be52a2b47fcf46e8d"
+    "size_bytes": 83872532,
+    "sha256": "5142ea561b5d167a2a982fd13716e0199da2abc5b4f5ed193fc959ed1e0d032f"
   },
   "rider-bike": {
-    "version_name": "1.0.25",
-    "version_code": 27,
+    "version_name": "1.0.26",
+    "version_code": 28,
     "url": "https://www.rider.ci/apk/rider-bike.apk",
     "file": "rider-bike.apk",
-    "size_bytes": 82068743,
-    "sha256": "8769f41ddc59528077bc2b93f2260c3300ad7091325bf223ab0255dd6294bad8"
+    "size_bytes": 82090995,
+    "sha256": "55623ee68b5db9441d51c818c82cf31525e8006e4f8dfa7d9aa187c840b90cf3"
   }
 }

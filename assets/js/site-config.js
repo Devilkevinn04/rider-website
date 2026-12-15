@@ -90,7 +90,7 @@ window.RIDER_CONFIG = Object.freeze({
      exactement ce qui s'est produit - ces deux liens servaient encore la
      version pilote 1.0.12 alors que le site publiait 1.0.18 et 1.0.16. */
   riderAppUrl: "https://www.rider.ci/apk/rider-client.apk",
-  riderAppVersion: "1.0.31",
+  riderAppVersion: "1.0.32",
   riderBikeAppUrl: "https://www.rider.ci/apk/rider-bike.apk",
-  riderBikeAppVersion: "1.0.25"
+  riderBikeAppVersion: "1.0.26"
 });
